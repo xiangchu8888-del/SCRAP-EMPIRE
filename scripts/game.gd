@@ -17,6 +17,17 @@ const MODULES: Array[Dictionary] = [
 var inventory: Dictionary = {}
 var removed_modules: Array[String] = []
 var inspected_modules: Array[String] = []
+var parts_inventory: Dictionary = {}
+var module_integrity: Dictionary = {}
+var transaction_history: Array[String] = []
+var tool_level: int = 0
+var generator_sold: bool = false
+var generator_purchase_cost: int = 180
+var whole_sale_button: Button
+var part_sale_button: Button
+var material_recovery_button: Button
+var upgrade_tool_button: Button
+var transaction_label: Label
 var cash: int = 250
 var player: CharacterBody3D
 var camera: Camera3D
@@ -257,6 +268,7 @@ func _build_generator() -> void:
 		module_body.set_meta("amount", int(module_data["amount"]))
 		module_body.set_meta("hidden_bonus", int(module_data["hidden_bonus"]))
 		module_body.set_meta("condition", str(module_data["condition"]))
+		module_body.set_meta("base_condition", int({"cover": 72, "engine": 58, "alternator": 86, "radiator": 68}.get(str(module_data["id"]), 65)))
 		module_body.set_meta("inspected", false)
 
 		var mesh_instance := MeshInstance3D.new()
@@ -696,15 +708,23 @@ func _build_interface() -> void:
 	layout.add_child(cash_label)
 	inventory_label = Label.new()
 	layout.add_child(inventory_label)
+	transaction_label = Label.new()
+	transaction_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(transaction_label)
 	status_label = Label.new()
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(status_label)
 
 	dismantle_button = Button.new()
-	dismantle_button.text = "拆解选中部件"
+	dismantle_button.text = "完整拆解为二手零件"
 	dismantle_button.disabled = true
 	dismantle_button.pressed.connect(_dismantle_target)
 	layout.add_child(dismantle_button)
+	material_recovery_button = Button.new()
+	material_recovery_button.text = "破坏性拆解为材料"
+	material_recovery_button.disabled = true
+	material_recovery_button.pressed.connect(_recover_material_target)
+	layout.add_child(material_recovery_button)
 
 	inspect_button = Button.new()
 	inspect_button.text = "检测隐藏价值"
@@ -717,10 +737,22 @@ func _build_interface() -> void:
 	next_part_button.pressed.connect(_select_next_part)
 	layout.add_child(next_part_button)
 
+	whole_sale_button = Button.new()
+	whole_sale_button.text = "整机出售（预计 $300）"
+	whole_sale_button.pressed.connect(_sell_generator_whole)
+	layout.add_child(whole_sale_button)
+	part_sale_button = Button.new()
+	part_sale_button.text = "出售全部二手零件"
+	part_sale_button.pressed.connect(_sell_all_parts)
+	layout.add_child(part_sale_button)
 	var sell_button := Button.new()
-	sell_button.text = "出售全部回收物"
+	sell_button.text = "出售全部回收材料"
 	sell_button.pressed.connect(_sell_all_salvage)
 	layout.add_child(sell_button)
+	upgrade_tool_button = Button.new()
+	upgrade_tool_button.text = "升级拆解工具"
+	upgrade_tool_button.pressed.connect(_upgrade_tool)
+	layout.add_child(upgrade_tool_button)
 
 	var save_button := Button.new()
 	save_button.text = "保存游戏"
@@ -850,32 +882,63 @@ func _physics_process(delta: float) -> void:
 
 	if is_instance_valid(target_module):
 		prompt_label.text = "当前目标：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  按住鼠标中键拖动旋转 / 触屏拖动旋转 / 滚轮缩放 / 点击检测或拆解"
-		dismantle_button.disabled = false
-		inspect_button.disabled = inspected_modules.has(str(target_module.get_meta("module_id")))
+		dismantle_button.disabled = generator_sold
+		material_recovery_button.disabled = generator_sold
+		inspect_button.disabled = inspected_modules.has(str(target_module.get_meta("module_id"))) or generator_sold
 	else:
 		prompt_label.text = "按住鼠标中键拖动：旋转视角 | 触屏拖动：旋转视角 | 滚轮：缩放镜头 | 点击方向键移动 | 切换下一个部件"
 		dismantle_button.disabled = true
+		material_recovery_button.disabled = true
 		inspect_button.disabled = true
 
 func _dismantle_target() -> void:
-	if not is_instance_valid(target_module):
+	if not is_instance_valid(target_module) or generator_sold:
 		return
-	action_animation_time = 0.72
 	var module_id := str(target_module.get_meta("module_id"))
-	manual_target_id = ""
+	if removed_modules.has(module_id):
+		return
+	var sequence_penalty := 0
+	if module_id != "cover" and not removed_modules.has("cover"):
+		sequence_penalty = 18
+	var health := int(target_module.get_meta("base_condition"))
+	var integrity := clampi(health + tool_level * 5 - sequence_penalty, 25, 100)
+	var material_name := str(target_module.get_meta("material_name"))
+	var base_value := int(target_module.get_meta("amount")) * int(MATERIAL_PRICES.get(material_name, 0))
+	var bonus := int(target_module.get_meta("hidden_bonus")) if inspected_modules.has(module_id) else 0
+	var part_value := int(round(float(base_value + bonus * int(MATERIAL_PRICES.get(material_name, 0))) * (0.75 + float(integrity) * 0.005)))
+	parts_inventory[module_id] = {"label": str(target_module.get_meta("module_label")), "material": material_name, "integrity": integrity, "value": part_value}
+	module_integrity[module_id] = integrity
+	removed_modules.append(module_id)
+	action_animation_time = maxf(0.25, 0.72 - float(tool_level) * 0.12)
+	var label := str(target_module.get_meta("module_label"))
+	target_module.queue_free()
+	target_module = null
+	var note := "拆解顺序正确，零件得到保护。" if sequence_penalty == 0 else "未先拆外壳，内部零件完整度 -18%。"
+	status_label.text = "完整拆解：%s\n完整度 %d%% | 二手估值 $%d\n%s" % [_display_module(label), integrity, part_value, note]
+	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
+	_record_transaction("拆下%s：完整度 %d%%，估值 $%d" % [_display_module(label), integrity, part_value])
+	_refresh_interface()
+	_save_game(false)
+
+func _recover_material_target() -> void:
+	if not is_instance_valid(target_module) or generator_sold:
+		return
+	var module_id := str(target_module.get_meta("module_id"))
 	if removed_modules.has(module_id):
 		return
 	var material_name := str(target_module.get_meta("material_name"))
-	var recovered_amount := int(target_module.get_meta("amount"))
-	var hidden_bonus := int(target_module.get_meta("hidden_bonus")) if inspected_modules.has(module_id) else 0
-	recovered_amount += hidden_bonus
-	inventory[material_name] = int(inventory.get(material_name, 0)) + recovered_amount
+	var amount := int(target_module.get_meta("amount"))
+	if inspected_modules.has(module_id):
+		amount += int(target_module.get_meta("hidden_bonus"))
+	inventory[material_name] = int(inventory.get(material_name, 0)) + amount
 	removed_modules.append(module_id)
-	var recovered_label := str(target_module.get_meta("module_label"))
+	var label := str(target_module.get_meta("module_label"))
+	var value := amount * int(MATERIAL_PRICES.get(material_name, 0))
 	target_module.queue_free()
 	target_module = null
-	status_label.text = "拆解完成：%s\n获得：%d 单位%s（隐藏收益 +%d）| 预估价值：$%d" % [_display_module(recovered_label), recovered_amount, _display_material(material_name), hidden_bonus, recovered_amount * int(MATERIAL_PRICES[material_name])]
+	status_label.text = "材料回收：%s\n获得 %d 单位%s，估值 $%d" % [_display_module(label), amount, _display_material(material_name), value]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
+	_record_transaction("回收%s：%d单位%s，估值 $%d" % [_display_module(label), amount, _display_material(material_name), value])
 	_refresh_interface()
 	_save_game(false)
 
@@ -885,25 +948,85 @@ func _get_inventory_value() -> int:
 		total += int(inventory[material_name]) * int(MATERIAL_PRICES.get(material_name, 0))
 	return total
 
+func _get_parts_value() -> int:
+	var total := 0
+	for part_id in parts_inventory.keys():
+		var data: Dictionary = parts_inventory[part_id]
+		total += int(data.get("value", 0))
+	return total
+
+func _sell_all_parts() -> void:
+	var earned := _get_parts_value()
+	if earned <= 0:
+		status_label.text = "目前没有可出售的二手零件。"
+		return
+	cash += earned
+	parts_inventory.clear()
+	status_label.text = "二手零件出售：收入 $%d | 当前资金 $%d" % [earned, cash]
+	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
+	_record_transaction("出售二手零件：收入 $%d" % earned)
+	_refresh_interface()
+	_save_game(false)
+
+func _sell_generator_whole() -> void:
+	if generator_sold or not removed_modules.is_empty():
+		status_label.text = "机械已经拆动，不能再按完整设备出售。"
+		return
+	var revenue := 300
+	var profit := revenue - generator_purchase_cost
+	cash += revenue
+	generator_sold = true
+	for data in MODULES:
+		var node := get_node_or_null(NodePath(str(data["id"])))
+		if node != null:
+			node.queue_free()
+	status_label.text = "整机出售完成：收入 $%d\n成本 $%d | 本次利润 $%d" % [revenue, generator_purchase_cost, profit]
+	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
+	_record_transaction("整机出售：收入 $%d，成本 $%d，利润 $%d" % [revenue, generator_purchase_cost, profit])
+	_refresh_interface()
+	_save_game(false)
+
 func _sell_all_salvage() -> void:
 	var earned := _get_inventory_value()
 	if earned <= 0:
-		status_label.text = "当前没有可出售的回收材料，请先拆解发电机部件。"
+		status_label.text = "当前没有可出售的回收材料。"
 		status_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.42))
 		return
 	cash += earned
 	inventory.clear()
-	status_label.text = "出售完成！\n本次收入：$%d | 当前资金：$%d" % [earned, cash]
+	status_label.text = "材料出售完成：收入 $%d | 当前资金 $%d" % [earned, cash]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
+	_record_transaction("出售材料：收入 $%d" % earned)
 	_refresh_interface()
 	_save_game(false)
 
+func _upgrade_tool() -> void:
+	if tool_level >= 3:
+		status_label.text = "拆解工具已达到最高等级。"
+		return
+	var cost := 120 + tool_level * 100
+	if cash < cost:
+		status_label.text = "资金不足：升级需要 $%d。" % cost
+		return
+	cash -= cost
+	tool_level += 1
+	status_label.text = "工具升级至 Lv.%d！拆解速度提升，零件完整度加成 +%d%%。" % [tool_level, tool_level * 5]
+	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
+	_record_transaction("工具升级至 Lv.%d：支出 $%d" % [tool_level, cost])
+	_refresh_interface()
+	_save_game(false)
+
+func _record_transaction(entry: String) -> void:
+	transaction_history.append(entry)
+	while transaction_history.size() > 6:
+		transaction_history.pop_front()
+
 func _save_game(show_feedback: bool = true) -> void:
 	var save_data := {
-		"cash": cash,
-		"inventory": inventory,
-		"removed_modules": removed_modules,
-		"inspected_modules": inspected_modules
+		"cash": cash, "inventory": inventory, "parts_inventory": parts_inventory,
+		"removed_modules": removed_modules, "inspected_modules": inspected_modules,
+		"module_integrity": module_integrity, "transaction_history": transaction_history,
+		"tool_level": tool_level, "generator_sold": generator_sold
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -912,7 +1035,7 @@ func _save_game(show_feedback: bool = true) -> void:
 		return
 	file.store_string(JSON.stringify(save_data))
 	if show_feedback and is_instance_valid(status_label):
-		status_label.text = "游戏已保存  |  回收场进度已安全保存"
+		status_label.text = "游戏已保存 | 回收场进度已安全保存"
 		status_label.add_theme_color_override("font_color", Color(0.55, 0.82, 1.0))
 
 func _load_game() -> void:
@@ -928,28 +1051,59 @@ func _load_game() -> void:
 	var saved_inventory: Variant = parsed.get("inventory", {})
 	if saved_inventory is Dictionary:
 		inventory = saved_inventory
+	var saved_parts: Variant = parsed.get("parts_inventory", {})
+	if saved_parts is Dictionary:
+		parts_inventory = saved_parts
 	var saved_inspected: Variant = parsed.get("inspected_modules", [])
 	if saved_inspected is Array:
-		for inspected_id in saved_inspected:
-			inspected_modules.append(str(inspected_id))
+		for id in saved_inspected:
+			inspected_modules.append(str(id))
 	var saved_removed: Variant = parsed.get("removed_modules", [])
 	if saved_removed is Array:
-		for module_id in saved_removed:
-			var id := str(module_id)
+		for id_value in saved_removed:
+			var id := str(id_value)
 			removed_modules.append(id)
-			var module_node := get_node_or_null(NodePath(id))
-			if module_node != null:
-				module_node.queue_free()
+			var node := get_node_or_null(NodePath(id))
+			if node != null:
+				node.queue_free()
+	var saved_integrity: Variant = parsed.get("module_integrity", {})
+	if saved_integrity is Dictionary:
+		module_integrity = saved_integrity
+	var saved_history: Variant = parsed.get("transaction_history", [])
+	if saved_history is Array:
+		for entry in saved_history:
+			transaction_history.append(str(entry))
+	tool_level = int(parsed.get("tool_level", 0))
+	generator_sold = bool(parsed.get("generator_sold", false))
+	if generator_sold:
+		for data in MODULES:
+			var sold_node := get_node_or_null(NodePath(str(data["id"])))
+			if sold_node != null:
+				sold_node.queue_free()
 
 func _refresh_interface() -> void:
-	cash_label.text = "资金：$%d" % cash
+	cash_label.text = "资金：$%d | 拆解工具 Lv.%d" % [cash, tool_level]
+	var lines := PackedStringArray()
 	if inventory.is_empty():
-		inventory_label.text = "回收材料：（空）"
+		lines.append("材料库存：（空）")
 	else:
-		var inventory_lines := PackedStringArray()
 		for material_name in inventory.keys():
-			inventory_lines.append("%s：%d 单位  ($%d)" % [_display_material(str(material_name)), int(inventory[material_name]), int(inventory[material_name]) * int(MATERIAL_PRICES.get(material_name, 0))])
-		inventory_label.text = "回收材料（市场估价 $%d）：\n" % _get_inventory_value() + "\n".join(inventory_lines)
+			lines.append("%s：%d单位 ($%d)" % [_display_material(str(material_name)), int(inventory[material_name]), int(inventory[material_name]) * int(MATERIAL_PRICES.get(material_name, 0))])
+	lines.append("二手零件：%d件 ($%d)" % [parts_inventory.size(), _get_parts_value()])
+	lines.append("材料估值：$%d" % _get_inventory_value())
+	inventory_label.text = "\n".join(lines)
+	var history_lines := PackedStringArray()
+	var first := maxi(0, transaction_history.size() - 3)
+	for i in range(first, transaction_history.size()):
+		history_lines.append("· " + transaction_history[i])
+	transaction_label.text = "最近交易：\n" + ("\n".join(history_lines) if not history_lines.is_empty() else "暂无交易记录")
+	if is_instance_valid(whole_sale_button):
+		whole_sale_button.disabled = generator_sold or not removed_modules.is_empty()
+	if is_instance_valid(part_sale_button):
+		part_sale_button.disabled = parts_inventory.is_empty()
+	if is_instance_valid(upgrade_tool_button):
+		upgrade_tool_button.disabled = tool_level >= 3
+		upgrade_tool_button.text = "升级拆解工具（$%d）" % (120 + tool_level * 100) if tool_level < 3 else "拆解工具已满级"
 
 func _set_move_input(direction: String, pressed: bool) -> void:
 	match direction:
@@ -980,7 +1134,9 @@ func _select_next_part() -> void:
 			break
 	manual_target_id = str(available_parts[next_index].get_meta("module_id"))
 	target_module = available_parts[next_index]
-	status_label.text = "已选中：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  回收预估价值：$%d" % (int(target_module.get_meta("amount")) * int(MATERIAL_PRICES[str(target_module.get_meta("material_name"))]))
+	var material_name := str(target_module.get_meta("material_name"))
+	var estimate := int(target_module.get_meta("amount")) * int(MATERIAL_PRICES[material_name])
+	status_label.text = "已选中：" + _display_module(str(target_module.get_meta("module_label"))) + " | 材料回收估值：$%d | 可检测机械健康度" % estimate
 
 
 func _inspect_target() -> void:
@@ -995,7 +1151,9 @@ func _inspect_target() -> void:
 	var bonus := int(target_module.get_meta("hidden_bonus"))
 	var material_name := str(target_module.get_meta("material_name"))
 	var value := bonus * int(MATERIAL_PRICES[material_name])
-	status_label.text = "检测结果：%s\n%s\n发现额外回收量：%d 单位%s，潜在价值 +$%d" % [_display_module(str(target_module.get_meta("module_label"))), condition, bonus, _display_material(material_name), value]
+	var health := int(target_module.get_meta("base_condition"))
+	var estimate := int(round(float(int(target_module.get_meta("amount")) * int(MATERIAL_PRICES[material_name])) * (0.75 + float(health) * 0.005)))
+	status_label.text = "鉴定结果：%s\n机械健康度：%d%% | %s\n隐藏资源：%d单位%s\n二手零件参考价：$%d" % [_display_module(str(target_module.get_meta("module_label"))), health, condition, bonus, _display_material(material_name), estimate + value]
 	status_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
 	inspect_button.disabled = true
 	_save_game(false)
