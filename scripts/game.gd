@@ -8,14 +8,15 @@ const MATERIAL_PRICES := {
 	"Aluminium": 4
 }
 const MODULES: Array[Dictionary] = [
-	{"id": "cover", "label": "Steel outer casing", "material": "Steel", "amount": 18, "position": Vector3(0, 1.25, 0.78), "size": Vector3(1.55, 0.9, 0.18), "color": Color(0.34, 0.42, 0.45)},
-	{"id": "engine", "label": "Diesel engine block", "material": "Mixed metal", "amount": 12, "position": Vector3(0, 0.88, -0.05), "size": Vector3(1.05, 0.75, 0.82), "color": Color(0.25, 0.29, 0.30)},
-	{"id": "alternator", "label": "Copper alternator", "material": "Copper", "amount": 8, "position": Vector3(-0.82, 0.9, -0.12), "size": Vector3(0.42, 0.48, 0.48), "color": Color(0.68, 0.36, 0.18)},
-	{"id": "radiator", "label": "Cooling radiator", "material": "Aluminium", "amount": 10, "position": Vector3(0.82, 0.9, -0.12), "size": Vector3(0.48, 0.65, 0.22), "color": Color(0.58, 0.66, 0.68)}
+	{"id": "cover", "label": "Steel outer casing", "material": "Steel", "amount": 18, "hidden_bonus": 3, "condition": "外壳内侧夹层仍有可回收钢材", "position": Vector3(0, 1.25, 0.78), "size": Vector3(1.55, 0.9, 0.18), "color": Color(0.34, 0.42, 0.45)},
+	{"id": "engine", "label": "Diesel engine block", "material": "Mixed metal", "amount": 12, "hidden_bonus": 4, "condition": "发动机内部合金部件保存状况良好", "position": Vector3(0, 0.88, -0.05), "size": Vector3(1.05, 0.75, 0.82), "color": Color(0.25, 0.29, 0.30)},
+	{"id": "alternator", "label": "Copper alternator", "material": "Copper", "amount": 8, "hidden_bonus": 5, "condition": "绕组中仍含有高纯度铜材", "position": Vector3(-0.82, 0.9, -0.12), "size": Vector3(0.42, 0.48, 0.48), "color": Color(0.68, 0.36, 0.18)},
+	{"id": "radiator", "label": "Cooling radiator", "material": "Aluminium", "amount": 10, "hidden_bonus": 3, "condition": "散热片完整，可额外回收铝材", "position": Vector3(0.82, 0.9, -0.12), "size": Vector3(0.48, 0.65, 0.22), "color": Color(0.58, 0.66, 0.68)}
 ]
 
 var inventory: Dictionary = {}
 var removed_modules: Array[String] = []
+var inspected_modules: Array[String] = []
 var cash: int = 250
 var player: CharacterBody3D
 var camera: Camera3D
@@ -26,6 +27,7 @@ var cash_label: Label
 var inventory_label: Label
 var status_label: Label
 var dismantle_button: Button
+var inspect_button: Button
 var move_forward := false
 var move_backward := false
 var move_left := false
@@ -92,6 +94,9 @@ func _build_generator() -> void:
 		module_body.set_meta("module_label", str(module_data["label"]))
 		module_body.set_meta("material_name", str(module_data["material"]))
 		module_body.set_meta("amount", int(module_data["amount"]))
+		module_body.set_meta("hidden_bonus", int(module_data["hidden_bonus"]))
+		module_body.set_meta("condition", str(module_data["condition"]))
+		module_body.set_meta("inspected", false)
 
 		var mesh_instance := MeshInstance3D.new()
 		var box_mesh := BoxMesh.new()
@@ -203,8 +208,15 @@ func _build_interface() -> void:
 	dismantle_button = Button.new()
 	dismantle_button.text = "拆解选中部件"
 	dismantle_button.disabled = true
+		inspect_button.disabled = true
 	dismantle_button.pressed.connect(_dismantle_target)
 	layout.add_child(dismantle_button)
+
+	inspect_button = Button.new()
+	inspect_button.text = "检测隐藏价值"
+	inspect_button.disabled = true
+	inspect_button.pressed.connect(_inspect_target)
+	layout.add_child(inspect_button)
 
 	var next_part_button := Button.new()
 	next_part_button.text = "切换下一个部件"
@@ -322,6 +334,7 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(target_module):
 		prompt_label.text = "当前目标：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  点击“拆解选中部件”或按 E"
 		dismantle_button.disabled = false
+		inspect_button.disabled = inspected_modules.has(str(target_module.get_meta("module_id")))
 	else:
 		prompt_label.text = "按住鼠标右键拖动调整视角 | 点击屏幕方向键移动 | 点击“切换下一个部件”选择目标"
 		dismantle_button.disabled = true
@@ -335,12 +348,14 @@ func _dismantle_target() -> void:
 		return
 	var material_name := str(target_module.get_meta("material_name"))
 	var recovered_amount := int(target_module.get_meta("amount"))
+	var hidden_bonus := int(target_module.get_meta("hidden_bonus")) if inspected_modules.has(module_id) else 0
+	recovered_amount += hidden_bonus
 	inventory[material_name] = int(inventory.get(material_name, 0)) + recovered_amount
 	removed_modules.append(module_id)
 	var recovered_label := str(target_module.get_meta("module_label"))
 	target_module.queue_free()
 	target_module = null
-	status_label.text = "拆解完成：%s\n获得：%d 单位%s | 预估价值：$%d" % [_display_module(recovered_label), recovered_amount, _display_material(material_name), recovered_amount * int(MATERIAL_PRICES[material_name])]
+	status_label.text = "拆解完成：%s\n获得：%d 单位%s（隐藏收益 +%d）| 预估价值：$%d" % [_display_module(recovered_label), recovered_amount, _display_material(material_name), hidden_bonus, recovered_amount * int(MATERIAL_PRICES[material_name])]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
 	_refresh_interface()
 	_save_game(false)
@@ -368,7 +383,8 @@ func _save_game(show_feedback: bool = true) -> void:
 	var save_data := {
 		"cash": cash,
 		"inventory": inventory,
-		"removed_modules": removed_modules
+		"removed_modules": removed_modules,
+		"inspected_modules": inspected_modules
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -393,6 +409,10 @@ func _load_game() -> void:
 	var saved_inventory: Variant = parsed.get("inventory", {})
 	if saved_inventory is Dictionary:
 		inventory = saved_inventory
+	var saved_inspected: Variant = parsed.get("inspected_modules", [])
+	if saved_inspected is Array:
+		for inspected_id in saved_inspected:
+			inspected_modules.append(str(inspected_id))
 	var saved_removed: Variant = parsed.get("removed_modules", [])
 	if saved_removed is Array:
 		for module_id in saved_removed:
@@ -443,6 +463,23 @@ func _select_next_part() -> void:
 	target_module = available_parts[next_index]
 	status_label.text = "已选中：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  回收预估价值：$%d" % (int(target_module.get_meta("amount")) * int(MATERIAL_PRICES[str(target_module.get_meta("material_name"))]))
 
+
+func _inspect_target() -> void:
+	if not is_instance_valid(target_module):
+		return
+	var module_id := str(target_module.get_meta("module_id"))
+	if inspected_modules.has(module_id):
+		return
+	inspected_modules.append(module_id)
+	target_module.set_meta("inspected", true)
+	var condition := str(target_module.get_meta("condition"))
+	var bonus := int(target_module.get_meta("hidden_bonus"))
+	var material_name := str(target_module.get_meta("material_name"))
+	var value := bonus * int(MATERIAL_PRICES[material_name])
+	status_label.text = "检测结果：%s\n%s\n发现额外回收量：%d 单位%s，潜在价值 +$%d" % [_display_module(str(target_module.get_meta("module_label"))), condition, bonus, _display_material(material_name), value]
+	status_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
+	inspect_button.disabled = true
+	_save_game(false)
 
 func _display_material(material_name: String) -> String:
 	match material_name:
