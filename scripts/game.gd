@@ -31,8 +31,10 @@ var move_backward := false
 var move_left := false
 var move_right := false
 var manual_target_id := ""
+var chinese_font: Font
 
 func _ready() -> void:
+	_load_chinese_font()
 	_build_environment()
 	_build_generator()
 	_build_player()
@@ -110,6 +112,8 @@ func _build_generator() -> void:
 		add_child(module_body)
 
 	var machine_sign := Label3D.new()
+	if chinese_font != null:
+		machine_sign.font = chinese_font
 	machine_sign.text = "旧柴油发电机"
 	machine_sign.position = Vector3(0.0, 2.15, 0.0)
 	machine_sign.font_size = 42
@@ -170,6 +174,10 @@ func _build_player() -> void:
 
 func _build_interface() -> void:
 	var layer := CanvasLayer.new()
+	if chinese_font != null:
+		var ui_theme := Theme.new()
+		ui_theme.default_font = chinese_font
+		layer.theme = ui_theme
 	add_child(layer)
 
 	var panel := PanelContainer.new()
@@ -459,3 +467,9 @@ func _display_module(module_name: String) -> String:
 		"Cooling radiator":
 			return "冷却散热器"
 	return module_name
+
+
+func _load_chinese_font() -> void:
+	var font_resource: Resource = load("res://assets/fonts/NotoSansCJKsc-Regular.otf")
+	if font_resource is Font:
+		chinese_font = font_resource as Font
