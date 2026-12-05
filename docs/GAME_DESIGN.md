@@ -1,30 +1,28 @@
-# SCRAP EMPIRE
+# SCRAP EMPIRE — Game Design
 
-A 3D scrapyard dismantling and salvage-business simulator built with Godot 4 (GDScript).
+## Product
+A single-player 3D salvage-yard and recycling-business simulator for PC (Steam). The player grows from a small yard into a professional salvage operation.
 
-## Current milestone: Prototype 01
+## Design pillars
+1. **Discover value:** buy discarded machinery with incomplete information and uncover its condition and hidden value.
+2. **Hands-on dismantling:** remove meaningful modules in a readable order; avoid per-bolt simulation.
+3. **Make the business decision:** sell an item intact, repair and resell it, or dismantle it for materials.
+4. **Grow the yard:** reinvest profits into tools, processing equipment, space and access to larger machinery.
 
-A playable greybox proving the first salvage loop:
-1. Inspect an abandoned diesel generator.
-2. Aim at one of its removable modules.
-3. Dismantle the selected module using the on-screen button (or E).
-4. Collect recovered materials.
-5. Sell salvage for cash.
+## Core loop
+Inspect / bid → acquire → dismantle or repair → sort materials and parts → sell → reinvest → unlock more valuable machinery.
 
-## Requirements
-- Godot 4.x **Standard** (not .NET).
-- Renderer: Compatibility.
+## Prototype 01 scope
+- One compact greybox scrapyard.
+- One old diesel generator represented by four removable modules.
+- Third-person player movement and an orbiting camera for the first interaction test.
+- Recover steel, mixed metal, copper and aluminium.
+- Sell recovered salvage for cash.
+- On-screen dismantle and sell buttons, with keyboard fallback for dismantling.
+- No auction, repair, save/load, progression or final art in this first slice.
 
-## Run
-Open this folder in Godot and press F5.
+## Explicit non-goals
+No multiplayer, open world, realistic bolt-by-bolt simulation or aircraft/ship content in the first release.
 
-## Controls
-- WASD: move
-- Mouse: look
-- E: dismantle the targeted module
-- Esc: release mouse so you can click the on-screen buttons
-- Left click: capture mouse again
-- **DISMANTLE TARGET**: clickable dismantle action
-- **SELL ALL SALVAGE**: sell recovered materials
-
-See [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md), [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+## Art direction
+Low-poly industrial setting, readable silhouettes, restrained weathering and strong material color separation. Prototype geometry is intentionally temporary.
