@@ -208,7 +208,6 @@ func _build_interface() -> void:
 	dismantle_button = Button.new()
 	dismantle_button.text = "拆解选中部件"
 	dismantle_button.disabled = true
-		inspect_button.disabled = true
 	dismantle_button.pressed.connect(_dismantle_target)
 	layout.add_child(dismantle_button)
 
@@ -338,6 +337,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		prompt_label.text = "按住鼠标右键拖动调整视角 | 点击屏幕方向键移动 | 点击“切换下一个部件”选择目标"
 		dismantle_button.disabled = true
+		inspect_button.disabled = true
 
 func _dismantle_target() -> void:
 	if not is_instance_valid(target_module):
