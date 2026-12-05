@@ -26,6 +26,11 @@ var cash_label: Label
 var inventory_label: Label
 var status_label: Label
 var dismantle_button: Button
+var move_forward := false
+var move_backward := false
+var move_left := false
+var move_right := false
+var manual_target_id := ""
 
 func _ready() -> void:
 	_build_environment()
@@ -193,6 +198,11 @@ func _build_interface() -> void:
 	dismantle_button.pressed.connect(_dismantle_target)
 	layout.add_child(dismantle_button)
 
+	var next_part_button := Button.new()
+	next_part_button.text = "NEXT PART"
+	next_part_button.pressed.connect(_select_next_part)
+	layout.add_child(next_part_button)
+
 	var sell_button := Button.new()
 	sell_button.text = "SELL ALL SALVAGE"
 	sell_button.pressed.connect(_sell_all_salvage)
@@ -202,6 +212,36 @@ func _build_interface() -> void:
 	save_button.text = "SAVE GAME"
 	save_button.pressed.connect(_save_game)
 	layout.add_child(save_button)
+
+	var movement_panel := VBoxContainer.new()
+	movement_panel.position = Vector2(18.0, 520.0)
+	layer.add_child(movement_panel)
+	var forward_button := Button.new()
+	forward_button.text = "▲  FORWARD"
+	forward_button.custom_minimum_size = Vector2(150.0, 42.0)
+	forward_button.button_down.connect(_set_move_input.bind("forward", true))
+	forward_button.button_up.connect(_set_move_input.bind("forward", false))
+	movement_panel.add_child(forward_button)
+	var horizontal_buttons := HBoxContainer.new()
+	movement_panel.add_child(horizontal_buttons)
+	var left_button := Button.new()
+	left_button.text = "◀ LEFT"
+	left_button.custom_minimum_size = Vector2(72.0, 42.0)
+	left_button.button_down.connect(_set_move_input.bind("left", true))
+	left_button.button_up.connect(_set_move_input.bind("left", false))
+	horizontal_buttons.add_child(left_button)
+	var right_button := Button.new()
+	right_button.text = "RIGHT ▶"
+	right_button.custom_minimum_size = Vector2(78.0, 42.0)
+	right_button.button_down.connect(_set_move_input.bind("right", true))
+	right_button.button_up.connect(_set_move_input.bind("right", false))
+	horizontal_buttons.add_child(right_button)
+	var backward_button := Button.new()
+	backward_button.text = "▼  BACKWARD"
+	backward_button.custom_minimum_size = Vector2(150.0, 42.0)
+	backward_button.button_down.connect(_set_move_input.bind("backward", true))
+	backward_button.button_up.connect(_set_move_input.bind("backward", false))
+	movement_panel.add_child(backward_button)
 
 	prompt_label = Label.new()
 	prompt_label.anchor_left = 0.5
@@ -233,6 +273,14 @@ func _physics_process(delta: float) -> void:
 	var input_vector := Vector2.ZERO
 	input_vector.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
 	input_vector.y = Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
+	if move_left:
+		input_vector.x -= 1.0
+	if move_right:
+		input_vector.x += 1.0
+	if move_forward:
+		input_vector.y -= 1.0
+	if move_backward:
+		input_vector.y += 1.0
 	if Input.is_key_pressed(KEY_W):
 		input_vector.y -= 1.0
 	if Input.is_key_pressed(KEY_S):
@@ -256,7 +304,11 @@ func _physics_process(delta: float) -> void:
 
 	interaction_ray.force_raycast_update()
 	target_module = null
-	if interaction_ray.is_colliding():
+	if not manual_target_id.is_empty():
+		var selected_node := get_node_or_null(NodePath(manual_target_id))
+		if selected_node is StaticBody3D and not removed_modules.has(manual_target_id):
+			target_module = selected_node as StaticBody3D
+	if not is_instance_valid(target_module) and interaction_ray.is_colliding():
 		var collider := interaction_ray.get_collider()
 		if collider is StaticBody3D and collider.has_meta("module_id"):
 			target_module = collider as StaticBody3D
@@ -265,13 +317,14 @@ func _physics_process(delta: float) -> void:
 		prompt_label.text = "Target: " + str(target_module.get_meta("module_label")) + "  |  Click DISMANTLE TARGET or press E"
 		dismantle_button.disabled = false
 	else:
-		prompt_label.text = "WASD Move   |   Mouse Look   |   Aim at a part to dismantle"
+		prompt_label.text = "Use on-screen controls and NEXT PART to play without a keyboard"
 		dismantle_button.disabled = true
 
 func _dismantle_target() -> void:
 	if not is_instance_valid(target_module):
 		return
 	var module_id := str(target_module.get_meta("module_id"))
+	manual_target_id = ""
 	if removed_modules.has(module_id):
 		return
 	var material_name := str(target_module.get_meta("material_name"))
@@ -352,3 +405,34 @@ func _refresh_interface() -> void:
 		for material_name in inventory.keys():
 			inventory_lines.append("%s: %d  ($%d)" % [material_name, int(inventory[material_name]), int(inventory[material_name]) * int(MATERIAL_PRICES.get(material_name, 0))])
 		inventory_label.text = "Salvage (market estimate $%d):\n" % _get_inventory_value() + "\n".join(inventory_lines)
+
+func _set_move_input(direction: String, pressed: bool) -> void:
+	match direction:
+		"forward":
+			move_forward = pressed
+		"backward":
+			move_backward = pressed
+		"left":
+			move_left = pressed
+		"right":
+			move_right = pressed
+
+func _select_next_part() -> void:
+	var available_parts: Array[StaticBody3D] = []
+	for child in get_children():
+		if child is StaticBody3D and child.has_meta("module_id"):
+			var part_id := str(child.get_meta("module_id"))
+			if not removed_modules.has(part_id):
+				available_parts.append(child as StaticBody3D)
+	if available_parts.is_empty():
+		manual_target_id = ""
+		status_label.text = "No removable parts remain on this generator."
+		return
+	var next_index := 0
+	for i in range(available_parts.size()):
+		if str(available_parts[i].get_meta("module_id")) == manual_target_id:
+			next_index = (i + 1) % available_parts.size()
+			break
+	manual_target_id = str(available_parts[next_index].get_meta("module_id"))
+	target_module = available_parts[next_index]
+	status_label.text = "Selected: " + str(target_module.get_meta("module_label")) + "  |  Recovered value: $%d" % (int(target_module.get_meta("amount")) * int(MATERIAL_PRICES[str(target_module.get_meta("material_name"))]))
