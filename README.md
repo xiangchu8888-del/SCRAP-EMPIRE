@@ -19,7 +19,9 @@ A playable greybox proving the first salvage loop:
 Open this folder in Godot and press F5.
 
 ## Controls
-- WASD: move
+- WASD: move (optional)
+- On-screen directional buttons: move without a keyboard
+- NEXT PART: cycle through removable generator modules
 - Mouse: orbit the third-person camera
 - E: dismantle the targeted module
 - Esc: release mouse so you can click the on-screen buttons
