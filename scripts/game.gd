@@ -435,6 +435,38 @@ func _build_player_visual() -> void:
 	_add_character_box(body_root, Vector3(-0.22, 0.88, 0.245), Vector3(0.12, 0.14, 0.035), Color(0.64, 0.39, 0.18))
 	_add_character_box(body_root, Vector3(0.22, 0.88, 0.245), Vector3(0.12, 0.14, 0.035), Color(0.64, 0.39, 0.18))
 
+	# Tailored jacket: collar, zipper, chest pockets, reinforced seams and company patch.
+	_add_character_box(body_root, Vector3(-0.105, 1.385, 0.245), Vector3(0.16, 0.10, 0.055), Color(0.10, 0.20, 0.25))
+	_add_character_box(body_root, Vector3(0.105, 1.385, 0.245), Vector3(0.16, 0.10, 0.055), Color(0.10, 0.20, 0.25))
+	_add_character_box(body_root, Vector3(0.0, 1.17, 0.305), Vector3(0.018, 0.34, 0.018), Color(0.72, 0.78, 0.75))
+	_add_character_box(body_root, Vector3(-0.16, 1.27, 0.294), Vector3(0.13, 0.13, 0.035), Color(0.12, 0.23, 0.28))
+	_add_character_box(body_root, Vector3(0.16, 1.27, 0.294), Vector3(0.13, 0.13, 0.035), Color(0.12, 0.23, 0.28))
+	_add_character_box(body_root, Vector3(-0.16, 1.30, 0.316), Vector3(0.11, 0.018, 0.012), Color(0.88, 0.69, 0.22))
+	_add_character_box(body_root, Vector3(0.16, 1.30, 0.316), Vector3(0.11, 0.018, 0.012), Color(0.88, 0.69, 0.22))
+	_add_character_box(body_root, Vector3(-0.255, 1.18, 0.08), Vector3(0.09, 0.22, 0.20), Color(0.12, 0.23, 0.28))
+	_add_character_box(body_root, Vector3(0.255, 1.18, 0.08), Vector3(0.09, 0.22, 0.20), Color(0.12, 0.23, 0.28))
+	# Work belt, radio, buckle and clipped utility pouch.
+	_add_character_box(body_root, Vector3(0.0, 0.78, 0.02), Vector3(0.54, 0.09, 0.34), Color(0.08, 0.11, 0.12))
+	_add_character_box(body_root, Vector3(0.0, 0.78, 0.205), Vector3(0.13, 0.085, 0.035), Color(0.72, 0.57, 0.25))
+	_add_character_box(body_root, Vector3(-0.29, 1.23, 0.12), Vector3(0.11, 0.20, 0.12), Color(0.10, 0.15, 0.17))
+	_add_character_box(body_root, Vector3(-0.29, 1.34, 0.12), Vector3(0.08, 0.035, 0.09), Color(0.78, 0.58, 0.20))
+	_add_character_box(body_root, Vector3(0.29, 0.80, 0.13), Vector3(0.14, 0.22, 0.16), Color(0.48, 0.29, 0.16))
+	_add_character_box(body_root, Vector3(0.29, 0.80, 0.22), Vector3(0.12, 0.035, 0.025), Color(0.78, 0.62, 0.30))
+	# Helmet details and hearing protection make the safety equipment read clearly.
+	_add_character_box(body_root, Vector3(0.0, 1.79, 0.205), Vector3(0.16, 0.055, 0.035), Color(0.98, 0.80, 0.28))
+	_add_character_box(body_root, Vector3(-0.205, 1.66, 0.0), Vector3(0.055, 0.17, 0.13), Color(0.88, 0.60, 0.12))
+	_add_character_box(body_root, Vector3(0.205, 1.66, 0.0), Vector3(0.055, 0.17, 0.13), Color(0.88, 0.60, 0.12))
+	_add_character_box(body_root, Vector3(0.0, 1.58, 0.175), Vector3(0.10, 0.045, 0.035), Color(0.36, 0.20, 0.16))
+	# Face definition: nose, ears and a subtle mouth line.
+	_add_character_sphere(body_root, "鼻梁", Vector3(0.0, 1.61, 0.195), 0.035, Color(0.72, 0.52, 0.40))
+	_add_character_sphere(body_root, "左耳", Vector3(-0.19, 1.62, 0.0), 0.045, Color(0.72, 0.52, 0.40))
+	_add_character_sphere(body_root, "右耳", Vector3(0.19, 1.62, 0.0), 0.045, Color(0.72, 0.52, 0.40))
+	_add_character_box(body_root, Vector3(0.0, 1.55, 0.178), Vector3(0.075, 0.012, 0.018), Color(0.36, 0.20, 0.17))
+	# Reinforced knee guards and boot soles are attached to the animated legs.
+	_add_character_box(left_leg_pivot, Vector3(0.0, -0.27, 0.105), Vector3(0.22, 0.18, 0.055), Color(0.25, 0.31, 0.32))
+	_add_character_box(right_leg_pivot, Vector3(0.0, -0.27, 0.105), Vector3(0.22, 0.18, 0.055), Color(0.25, 0.31, 0.32))
+	_add_character_box(left_leg_pivot, Vector3(0.0, -0.41, 0.19), Vector3(0.20, 0.035, 0.045), Color(0.68, 0.55, 0.30))
+	_add_character_box(right_leg_pivot, Vector3(0.0, -0.41, 0.19), Vector3(0.20, 0.035, 0.045), Color(0.68, 0.55, 0.30))
 	_add_character_box(body_root, Vector3(0.0, 1.88, 0.02), Vector3(0.12, 0.08, 0.10), Color(0.96, 0.78, 0.28))
 	_add_character_box(body_root, Vector3(0.0, 1.68, 0.18), Vector3(0.035, 0.16, 0.025), Color(0.28, 0.30, 0.28))
 	_add_character_sphere(body_root, "左眼", Vector3(-0.07, 1.64, 0.17), 0.022, Color(0.12, 0.13, 0.13))
@@ -469,6 +501,26 @@ func _add_animated_limb(parent: Node3D, part_name: String, pivot_position: Vecto
 		glove.material_override = glove_material
 		glove.position.y = -height * 0.78
 		pivot.add_child(glove)
+		var cuff := MeshInstance3D.new()
+		var cuff_mesh := CylinderMesh.new()
+		cuff_mesh.top_radius = radius * 1.08
+		cuff_mesh.bottom_radius = radius * 1.08
+		cuff_mesh.height = 0.075
+		cuff.mesh = cuff_mesh
+		var cuff_material := StandardMaterial3D.new()
+		cuff_material.albedo_color = Color(0.91, 0.70, 0.20)
+		cuff.material_override = cuff_material
+		cuff.position.y = -height * 0.66
+		pivot.add_child(cuff)
+		var sleeve_band := MeshInstance3D.new()
+		var band_mesh := BoxMesh.new()
+		band_mesh.size = Vector3(radius * 2.15, 0.065, 0.07)
+		sleeve_band.mesh = band_mesh
+		sleeve_band.position = Vector3(0.0, -height * 0.20, radius * 0.78)
+		var band_material := StandardMaterial3D.new()
+		band_material.albedo_color = Color(0.94, 0.73, 0.20)
+		sleeve_band.material_override = band_material
+		pivot.add_child(sleeve_band)
 	else:
 		var boot := MeshInstance3D.new()
 		var boot_mesh := BoxMesh.new()
