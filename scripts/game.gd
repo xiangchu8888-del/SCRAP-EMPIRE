@@ -18,6 +18,7 @@ var prompt_label: Label
 var cash_label: Label
 var inventory_label: Label
 var status_label: Label
+var dismantle_button: Button
 
 func _ready() -> void:
 	_build_environment()
@@ -163,6 +164,12 @@ func _build_interface() -> void:
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(status_label)
 
+	dismantle_button = Button.new()
+	dismantle_button.text = "DISMANTLE TARGET"
+	dismantle_button.disabled = true
+	dismantle_button.pressed.connect(_dismantle_target)
+	layout.add_child(dismantle_button)
+
 	var sell_button := Button.new()
 	sell_button.text = "SELL ALL SALVAGE"
 	sell_button.pressed.connect(_sell_all_salvage)
@@ -227,9 +234,11 @@ func _physics_process(delta: float) -> void:
 			target_module = collider as StaticBody3D
 
 	if is_instance_valid(target_module):
-		prompt_label.text = "E  |  Dismantle: " + str(target_module.get_meta("module_label"))
+		prompt_label.text = "Target: " + str(target_module.get_meta("module_label")) + "  |  Click DISMANTLE TARGET or press E"
+		dismantle_button.disabled = false
 	else:
-		prompt_label.text = "WASD Move   |   Mouse Look   |   E Dismantle   |   ESC Release Mouse"
+		prompt_label.text = "WASD Move   |   Mouse Look   |   Aim at a part to dismantle"
+		dismantle_button.disabled = true
 
 func _dismantle_target() -> void:
 	if not is_instance_valid(target_module):
