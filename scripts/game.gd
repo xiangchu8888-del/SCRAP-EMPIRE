@@ -50,6 +50,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_generator()
 	_build_player()
+	_build_yard_staff()
 	_load_game()
 	_build_interface()
 	_refresh_interface()
@@ -306,6 +307,76 @@ func _add_static_box(box_position: Vector3, box_size: Vector3, box_color: Color)
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body)
+
+
+func _build_yard_staff() -> void:
+	# Two NPC roles complement the player-owned recycling yard.
+	_build_staff_character("拆解技师", Vector3(3.15, 0.0, 0.95), "technician")
+	_build_staff_character("仓库管理员", Vector3(-4.05, 0.0, 2.35), "warehouse")
+
+func _build_staff_character(role_name: String, world_position: Vector3, role: String) -> void:
+	var root := Node3D.new()
+	root.name = role
+	root.position = world_position
+	add_child(root)
+	var skin := Color(0.72, 0.53, 0.40)
+	var dark := Color(0.12, 0.15, 0.17)
+	var torso_color := Color(0.25, 0.29, 0.31)
+	var leg_color := Color(0.16, 0.19, 0.20)
+	var accent := Color(0.86, 0.39, 0.16)
+	var helmet_color := Color(0.88, 0.59, 0.15)
+	if role == "warehouse":
+		torso_color = Color(0.27, 0.39, 0.29)
+		leg_color = Color(0.24, 0.29, 0.28)
+		accent = Color(0.75, 0.78, 0.67)
+		helmet_color = Color(0.82, 0.84, 0.76)
+	_add_character_capsule(root, "左裤腿", Vector3(-0.13, 0.43, 0.0), 0.115, 0.70, leg_color)
+	_add_character_capsule(root, "右裤腿", Vector3(0.13, 0.43, 0.0), 0.115, 0.70, leg_color)
+	_add_character_box(root, Vector3(-0.13, 0.10, 0.075), Vector3(0.23, 0.18, 0.37), dark)
+	_add_character_box(root, Vector3(0.13, 0.10, 0.075), Vector3(0.23, 0.18, 0.37), dark)
+	_add_character_capsule(root, "工装上衣", Vector3(0.0, 1.13, 0.0), 0.29, 0.78, torso_color)
+	_add_character_sphere(root, "面部", Vector3(0.0, 1.72, 0.0), 0.18, skin)
+	var arm_angle := -0.20 if role == "technician" else 0.12
+	_add_character_capsule(root, "左袖", Vector3(-0.34, 1.30, 0.02), 0.09, 0.58, torso_color, Vector3(0.0, 0.0, -0.18))
+	_add_character_capsule(root, "右袖", Vector3(0.34, 1.30, 0.02), 0.09, 0.58, torso_color, Vector3(0.0, 0.0, arm_angle))
+	var glove_color := Color(0.20, 0.22, 0.22) if role == "technician" else Color(0.28, 0.31, 0.28)
+	_add_character_sphere(root, "左手套", Vector3(-0.39, 1.02, 0.12), 0.095, glove_color)
+	_add_character_sphere(root, "右手套", Vector3(0.39, 1.04, 0.15), 0.095, glove_color)
+	if role == "technician":
+		_add_character_box(root, Vector3(0.0, 1.17, 0.265), Vector3(0.48, 0.25, 0.045), Color(0.31, 0.34, 0.34))
+		_add_character_box(root, Vector3(0.0, 0.83, 0.02), Vector3(0.58, 0.10, 0.34), dark)
+		_add_character_box(root, Vector3(-0.29, 0.82, 0.17), Vector3(0.16, 0.22, 0.15), accent)
+		_add_character_box(root, Vector3(0.29, 0.82, 0.17), Vector3(0.16, 0.22, 0.15), accent)
+		_add_character_box(root, Vector3(-0.13, 0.40, 0.11), Vector3(0.22, 0.16, 0.06), Color(0.35, 0.37, 0.36))
+		_add_character_box(root, Vector3(0.13, 0.40, 0.11), Vector3(0.22, 0.16, 0.06), Color(0.35, 0.37, 0.36))
+		_add_character_box(root, Vector3(0.0, 1.91, 0.02), Vector3(0.43, 0.12, 0.34), helmet_color)
+		_add_character_box(root, Vector3(0.0, 1.84, 0.15), Vector3(0.49, 0.045, 0.38), Color(0.72, 0.43, 0.12))
+		_add_character_box(root, Vector3(0.0, 1.69, 0.17), Vector3(0.34, 0.075, 0.035), Color(0.12, 0.16, 0.17))
+		_add_character_box(root, Vector3(0.43, 0.80, 0.20), Vector3(0.055, 0.34, 0.055), Color(0.68, 0.70, 0.67))
+		_add_character_box(root, Vector3(0.43, 0.96, 0.20), Vector3(0.16, 0.055, 0.055), Color(0.68, 0.70, 0.67))
+	else:
+		_add_character_box(root, Vector3(-0.15, 1.16, 0.265), Vector3(0.16, 0.46, 0.055), accent)
+		_add_character_box(root, Vector3(0.15, 1.16, 0.265), Vector3(0.16, 0.46, 0.055), accent)
+		_add_character_box(root, Vector3(0.0, 0.85, 0.02), Vector3(0.54, 0.08, 0.30), dark)
+		_add_character_box(root, Vector3(-0.28, 0.88, 0.18), Vector3(0.13, 0.19, 0.13), Color(0.18, 0.24, 0.22))
+		_add_character_box(root, Vector3(0.0, 1.26, 0.30), Vector3(0.15, 0.18, 0.035), Color(0.84, 0.86, 0.77))
+		_add_character_box(root, Vector3(0.0, 1.28, 0.325), Vector3(0.10, 0.025, 0.012), Color(0.18, 0.25, 0.21))
+		_add_character_box(root, Vector3(0.40, 1.06, 0.18), Vector3(0.16, 0.23, 0.045), Color(0.16, 0.22, 0.20))
+		_add_character_box(root, Vector3(0.0, 1.91, 0.02), Vector3(0.40, 0.10, 0.32), helmet_color)
+		_add_character_box(root, Vector3(0.0, 1.85, 0.14), Vector3(0.46, 0.035, 0.35), Color(0.66, 0.70, 0.61))
+		_add_character_box(root, Vector3(0.36, 1.12, 0.25), Vector3(0.25, 0.32, 0.055), Color(0.13, 0.20, 0.22))
+		_add_character_box(root, Vector3(0.36, 1.14, 0.285), Vector3(0.19, 0.24, 0.018), Color(0.76, 0.80, 0.72))
+	_add_character_box(root, Vector3(-0.20, 1.02, 0.26), Vector3(0.055, 0.30, 0.025), accent.lightened(0.18))
+	_add_character_box(root, Vector3(0.20, 1.02, 0.26), Vector3(0.055, 0.30, 0.025), accent.lightened(0.18))
+	var nameplate := Label3D.new()
+	if chinese_font != null:
+		nameplate.font = chinese_font
+	nameplate.text = role_name
+	nameplate.font_size = 24
+	nameplate.modulate = Color(1.0, 0.88, 0.66)
+	nameplate.outline_size = 5
+	nameplate.position = Vector3(0.0, 2.20, 0.0)
+	root.add_child(nameplate)
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
