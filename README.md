@@ -1,6 +1,6 @@
 # SCRAP EMPIRE
 
-A 3D scrapyard dismantling and salvage-business simulator built with Godot 4 (GDScript).
+A third-person 3D scrapyard dismantling and salvage-business simulator built with Godot 4 (GDScript).
 
 ## Current milestone: Prototype 01
 
@@ -20,7 +20,7 @@ Open this folder in Godot and press F5.
 
 ## Controls
 - WASD: move
-- Mouse: look
+- Mouse: orbit the third-person camera
 - E: dismantle the targeted module
 - Esc: release mouse so you can click the on-screen buttons
 - Left click: capture mouse again
