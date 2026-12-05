@@ -34,6 +34,8 @@ var move_left := false
 var move_right := false
 var manual_target_id := ""
 var chinese_font: Font
+var camera_zoom := 6.8
+var camera_target_height := 2.3
 
 func _ready() -> void:
 	_load_chinese_font()
@@ -107,6 +109,7 @@ func _build_generator() -> void:
 		material.metallic = 0.32
 		mesh_instance.material_override = material
 		module_body.add_child(mesh_instance)
+		_add_module_details(module_body, str(module_data["id"]), module_data["size"] as Vector3)
 
 		var collision := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
@@ -116,6 +119,7 @@ func _build_generator() -> void:
 		module_body.position = module_data["position"]
 		add_child(module_body)
 
+	_add_generator_frame()
 	var machine_sign := Label3D.new()
 	if chinese_font != null:
 		machine_sign.font = chinese_font
@@ -155,19 +159,10 @@ func _build_player() -> void:
 	capsule_collision.shape = capsule
 	player.add_child(capsule_collision)
 
-	var player_mesh := MeshInstance3D.new()
-	var player_capsule_mesh := CapsuleMesh.new()
-	player_capsule_mesh.radius = 0.32
-	player_capsule_mesh.height = 1.75
-	player_mesh.mesh = player_capsule_mesh
-	var player_material := StandardMaterial3D.new()
-	player_material.albedo_color = Color(0.18, 0.32, 0.38)
-	player_mesh.material_override = player_material
-	player_mesh.position.y = 0.9
-	player.add_child(player_mesh)
+	_build_player_visual()
 
 	camera = Camera3D.new()
-	camera.position = Vector3(0.0, 2.65, 5.6)
+	camera.position = Vector3(0.0, camera_target_height, camera_zoom)
 	camera.rotation.x = deg_to_rad(-18.0)
 	camera.current = true
 	player.add_child(camera)
@@ -176,6 +171,110 @@ func _build_player() -> void:
 	interaction_ray.target_position = Vector3(0.0, 0.0, -8.0)
 	interaction_ray.enabled = true
 	camera.add_child(interaction_ray)
+
+
+func _add_detail_box(parent: Node3D, local_position: Vector3, box_size: Vector3, box_color: Color) -> void:
+	var detail := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	detail.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = box_color
+	material.metallic = 0.45
+	detail.material_override = material
+	detail.position = local_position
+	parent.add_child(detail)
+
+func _add_module_details(parent: Node3D, module_id: String, module_size: Vector3) -> void:
+	var dark := Color(0.12, 0.15, 0.16)
+	var steel := Color(0.68, 0.72, 0.70)
+	match module_id:
+		"cover":
+			for i in range(5):
+				_add_detail_box(parent, Vector3(0.0, -0.28 + i * 0.13, module_size.z * 0.5 + 0.012), Vector3(0.92, 0.035, 0.025), dark)
+			_add_detail_box(parent, Vector3(-0.62, 0.0, module_size.z * 0.5 + 0.02), Vector3(0.08, 0.62, 0.035), steel)
+		"engine":
+			for x in [-0.36, 0.36]:
+				for z in [-0.28, 0.28]:
+					_add_detail_box(parent, Vector3(x, module_size.y * 0.5 + 0.025, z), Vector3(0.10, 0.06, 0.10), steel)
+			_add_detail_box(parent, Vector3(0.0, -module_size.y * 0.5 - 0.04, 0.0), Vector3(0.72, 0.08, 0.56), dark)
+		"alternator":
+			var hub := MeshInstance3D.new()
+			var hub_mesh := CylinderMesh.new()
+			hub_mesh.top_radius = 0.13
+			hub_mesh.bottom_radius = 0.13
+			hub_mesh.height = 0.12
+			hub.mesh = hub_mesh
+			hub.position = Vector3(0.0, 0.0, module_size.z * 0.5 + 0.04)
+			hub.rotation_degrees.x = 90.0
+			var hub_material := StandardMaterial3D.new()
+			hub_material.albedo_color = steel
+			hub.material_override = hub_material
+			parent.add_child(hub)
+		"radiator":
+			for i in range(7):
+				_add_detail_box(parent, Vector3(-module_size.x * 0.38 + i * module_size.x * 0.126, 0.0, module_size.z * 0.5 + 0.018), Vector3(0.025, 0.48, 0.035), dark)
+
+func _add_generator_frame() -> void:
+	var frame_color := Color(0.17, 0.20, 0.20)
+	for x in [-1.05, 1.05]:
+		_add_static_box(Vector3(x, 0.58, 0.0), Vector3(0.10, 0.82, 1.72), frame_color)
+		_add_static_box(Vector3(x, 0.22, 0.0), Vector3(0.22, 0.10, 1.92), Color(0.48, 0.38, 0.20))
+	_add_static_box(Vector3(0.0, 0.35, 0.82), Vector3(1.85, 0.12, 0.10), frame_color)
+	_add_static_box(Vector3(0.0, 0.35, -0.82), Vector3(1.85, 0.12, 0.10), frame_color)
+	_add_static_box(Vector3(0.0, 1.78, -0.30), Vector3(0.12, 0.72, 0.12), Color(0.30, 0.33, 0.33))
+	_add_static_box(Vector3(0.0, 2.16, -0.30), Vector3(0.22, 0.12, 0.22), Color(0.45, 0.48, 0.46))
+
+func _build_player_visual() -> void:
+	var body_root := Node3D.new()
+	body_root.name = "VisualBody"
+	player.add_child(body_root)
+	_add_character_capsule(body_root, "工作服", Vector3(0.0, 1.02, 0.0), 0.28, 0.78, Color(0.16, 0.30, 0.38))
+	_add_character_sphere(body_root, "头部", Vector3(0.0, 1.62, 0.0), 0.19, Color(0.78, 0.61, 0.46))
+	_add_character_capsule(body_root, "左臂", Vector3(-0.34, 1.05, 0.0), 0.095, 0.58, Color(0.18, 0.34, 0.42), Vector3(0.0, 0.0, -12.0))
+	_add_character_capsule(body_root, "右臂", Vector3(0.34, 1.05, 0.0), 0.095, 0.58, Color(0.18, 0.34, 0.42), Vector3(0.0, 0.0, 12.0))
+	_add_character_capsule(body_root, "左腿", Vector3(-0.13, 0.43, 0.0), 0.12, 0.72, Color(0.12, 0.16, 0.19))
+	_add_character_capsule(body_root, "右腿", Vector3(0.13, 0.43, 0.0), 0.12, 0.72, Color(0.12, 0.16, 0.19))
+	_add_character_box(body_root, Vector3(0.0, 1.34, 0.23), Vector3(0.30, 0.10, 0.035), Color(0.86, 0.66, 0.20))
+
+func _add_character_capsule(parent: Node3D, part_name: String, part_position: Vector3, radius: float, height: float, tint: Color, rotation_degrees: Vector3 = Vector3.ZERO) -> void:
+	var part := MeshInstance3D.new()
+	part.name = part_name
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	part.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 0.82
+	part.material_override = material
+	part.position = part_position
+	part.rotation_degrees = rotation_degrees
+	parent.add_child(part)
+
+func _add_character_sphere(parent: Node3D, part_name: String, part_position: Vector3, radius: float, tint: Color) -> void:
+	var part := MeshInstance3D.new()
+	part.name = part_name
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	part.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	part.material_override = material
+	part.position = part_position
+	parent.add_child(part)
+
+func _add_character_box(parent: Node3D, part_position: Vector3, box_size: Vector3, tint: Color) -> void:
+	var part := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	part.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	part.material_override = material
+	part.position = part_position
+	parent.add_child(part)
 
 func _build_interface() -> void:
 	var layer := CanvasLayer.new()
@@ -281,8 +380,14 @@ func _build_interface() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		player.rotate_y(-event.relative.x * 0.0025)
-		camera.rotate_x(-event.relative.y * 0.0020)
-		camera.rotation.x = clampf(camera.rotation.x, deg_to_rad(-55.0), deg_to_rad(-5.0))
+		camera.rotation.x = clampf(camera.rotation.x - event.relative.y * 0.0020, deg_to_rad(-55.0), deg_to_rad(-8.0))
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			camera_zoom = maxf(4.0, camera_zoom - 0.55)
+			camera.position.z = camera_zoom
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			camera_zoom = minf(10.0, camera_zoom + 0.55)
+			camera.position.z = camera_zoom
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E:
 			_dismantle_target()
@@ -321,6 +426,11 @@ func _physics_process(delta: float) -> void:
 	else:
 		player.velocity.y = 0.0
 	player.move_and_slide()
+	var moving := input_vector.length() > 0.05
+	var visual_body := player.get_node_or_null("VisualBody") as Node3D
+	if visual_body != null:
+		var target_lean := -input_vector.x * 0.06 if moving else 0.0
+		visual_body.rotation.z = lerpf(visual_body.rotation.z, target_lean, minf(1.0, delta * 7.0))
 
 	interaction_ray.force_raycast_update()
 	target_module = null
@@ -334,11 +444,11 @@ func _physics_process(delta: float) -> void:
 			target_module = collider as StaticBody3D
 
 	if is_instance_valid(target_module):
-		prompt_label.text = "当前目标：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  点击“拆解选中部件”或按 E"
+		prompt_label.text = "当前目标：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  右键旋转视角 / 滚轮缩放 / 点击检测或拆解"
 		dismantle_button.disabled = false
 		inspect_button.disabled = inspected_modules.has(str(target_module.get_meta("module_id")))
 	else:
-		prompt_label.text = "按住鼠标右键拖动调整视角 | 点击屏幕方向键移动 | 点击“切换下一个部件”选择目标"
+		prompt_label.text = "右键拖动：旋转视角 | 滚轮：缩放镜头 | 点击方向键移动 | 切换下一个部件"
 		dismantle_button.disabled = true
 		inspect_button.disabled = true
 
