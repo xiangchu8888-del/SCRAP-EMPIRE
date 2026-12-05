@@ -284,7 +284,7 @@ func _dismantle_target() -> void:
 	status_label.text = "DISMANTLED: %s\nRecovered +%d %s | Estimated value: $%d" % [recovered_label, recovered_amount, material_name, recovered_amount * int(MATERIAL_PRICES[material_name])]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
 	_refresh_interface()
-	_save_game()
+	_save_game(false)
 
 func _get_inventory_value() -> int:
 	var total := 0
@@ -303,9 +303,9 @@ func _sell_all_salvage() -> void:
 	status_label.text = "SALE COMPLETE!\nSold sorted materials for $%d. Cash balance: $%d" % [earned, cash]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
 	_refresh_interface()
-	_save_game()
+	_save_game(false)
 
-func _save_game() -> void:
+func _save_game(show_feedback: bool = true) -> void:
 	var save_data := {
 		"cash": cash,
 		"inventory": inventory,
@@ -317,7 +317,7 @@ func _save_game() -> void:
 			status_label.text = "Save failed: unable to write save file."
 		return
 	file.store_string(JSON.stringify(save_data))
-	if is_instance_valid(status_label):
+	if show_feedback and is_instance_valid(status_label):
 		status_label.text = "GAME SAVED  |  Your scrapyard progress is safe."
 		status_label.add_theme_color_override("font_color", Color(0.55, 0.82, 1.0))
 
