@@ -23,6 +23,7 @@ var transaction_history: Array[String] = []
 var tool_level: int = 0
 var generator_sold: bool = false
 var generator_purchase_cost: int = 180
+var realized_profit: int = 0
 var whole_sale_button: Button
 var part_sale_button: Button
 var material_recovery_button: Button
@@ -964,7 +965,7 @@ func _sell_all_parts() -> void:
 	parts_inventory.clear()
 	status_label.text = "二手零件出售：收入 $%d | 当前资金 $%d" % [earned, cash]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
-	_record_transaction("出售二手零件：收入 $%d" % earned)
+	_record_transaction("出售二手零件：收入 $%d" % earned, earned)
 	_refresh_interface()
 	_save_game(false)
 
@@ -996,7 +997,7 @@ func _sell_all_salvage() -> void:
 	inventory.clear()
 	status_label.text = "材料出售完成：收入 $%d | 当前资金 $%d" % [earned, cash]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
-	_record_transaction("出售材料：收入 $%d" % earned)
+	_record_transaction("出售材料：收入 $%d" % earned, earned)
 	_refresh_interface()
 	_save_game(false)
 
@@ -1012,11 +1013,12 @@ func _upgrade_tool() -> void:
 	tool_level += 1
 	status_label.text = "工具升级至 Lv.%d！拆解速度提升，零件完整度加成 +%d%%。" % [tool_level, tool_level * 5]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
-	_record_transaction("工具升级至 Lv.%d：支出 $%d" % [tool_level, cost])
+	_record_transaction("工具升级至 Lv.%d：支出 $%d" % [tool_level, cost], -cost)
 	_refresh_interface()
 	_save_game(false)
 
-func _record_transaction(entry: String) -> void:
+func _record_transaction(entry: String, profit_delta: int = 0) -> void:
+	realized_profit += profit_delta
 	transaction_history.append(entry)
 	while transaction_history.size() > 6:
 		transaction_history.pop_front()
@@ -1026,7 +1028,7 @@ func _save_game(show_feedback: bool = true) -> void:
 		"cash": cash, "inventory": inventory, "parts_inventory": parts_inventory,
 		"removed_modules": removed_modules, "inspected_modules": inspected_modules,
 		"module_integrity": module_integrity, "transaction_history": transaction_history,
-		"tool_level": tool_level, "generator_sold": generator_sold
+		"tool_level": tool_level, "generator_sold": generator_sold, "realized_profit": realized_profit
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -1074,6 +1076,7 @@ func _load_game() -> void:
 		for entry in saved_history:
 			transaction_history.append(str(entry))
 	tool_level = int(parsed.get("tool_level", 0))
+	realized_profit = int(parsed.get("realized_profit", 0))
 	generator_sold = bool(parsed.get("generator_sold", false))
 	if generator_sold:
 		for data in MODULES:
@@ -1082,7 +1085,7 @@ func _load_game() -> void:
 				sold_node.queue_free()
 
 func _refresh_interface() -> void:
-	cash_label.text = "资金：$%d | 拆解工具 Lv.%d" % [cash, tool_level]
+	cash_label.text = "资金：$%d | 工具 Lv.%d | 累计经营净收益：$%d" % [cash, tool_level, realized_profit]
 	var lines := PackedStringArray()
 	if inventory.is_empty():
 		lines.append("材料库存：（空）")
