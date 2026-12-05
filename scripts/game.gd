@@ -1,10 +1,17 @@
 extends Node3D
 
+const SAVE_PATH := "user://scrap_empire_save.json"
+const MATERIAL_PRICES := {
+	"Steel": 2,
+	"Mixed metal": 5,
+	"Copper": 8,
+	"Aluminium": 4
+}
 const MODULES: Array[Dictionary] = [
-	{"id": "cover", "label": "Steel outer casing", "material": "Steel", "amount": 18, "unit_price": 2, "position": Vector3(0, 1.25, 0.78), "size": Vector3(1.55, 0.9, 0.18), "color": Color(0.34, 0.42, 0.45)},
-	{"id": "engine", "label": "Diesel engine block", "material": "Mixed metal", "amount": 12, "unit_price": 5, "position": Vector3(0, 0.88, -0.05), "size": Vector3(1.05, 0.75, 0.82), "color": Color(0.25, 0.29, 0.30)},
-	{"id": "alternator", "label": "Copper alternator", "material": "Copper", "amount": 8, "unit_price": 8, "position": Vector3(-0.82, 0.9, -0.12), "size": Vector3(0.42, 0.48, 0.48), "color": Color(0.68, 0.36, 0.18)},
-	{"id": "radiator", "label": "Cooling radiator", "material": "Aluminium", "amount": 10, "unit_price": 4, "position": Vector3(0.82, 0.9, -0.12), "size": Vector3(0.48, 0.65, 0.22), "color": Color(0.58, 0.66, 0.68)}
+	{"id": "cover", "label": "Steel outer casing", "material": "Steel", "amount": 18, "position": Vector3(0, 1.25, 0.78), "size": Vector3(1.55, 0.9, 0.18), "color": Color(0.34, 0.42, 0.45)},
+	{"id": "engine", "label": "Diesel engine block", "material": "Mixed metal", "amount": 12, "position": Vector3(0, 0.88, -0.05), "size": Vector3(1.05, 0.75, 0.82), "color": Color(0.25, 0.29, 0.30)},
+	{"id": "alternator", "label": "Copper alternator", "material": "Copper", "amount": 8, "position": Vector3(-0.82, 0.9, -0.12), "size": Vector3(0.42, 0.48, 0.48), "color": Color(0.68, 0.36, 0.18)},
+	{"id": "radiator", "label": "Cooling radiator", "material": "Aluminium", "amount": 10, "position": Vector3(0.82, 0.9, -0.12), "size": Vector3(0.48, 0.65, 0.22), "color": Color(0.58, 0.66, 0.68)}
 ]
 
 var inventory: Dictionary = {}
@@ -24,9 +31,14 @@ func _ready() -> void:
 	_build_environment()
 	_build_generator()
 	_build_player()
+	_load_game()
 	_build_interface()
 	_refresh_interface()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_game()
 
 func _build_environment() -> void:
 	var floor_mesh := MeshInstance3D.new()
@@ -73,7 +85,6 @@ func _build_generator() -> void:
 		module_body.set_meta("module_label", str(module_data["label"]))
 		module_body.set_meta("material_name", str(module_data["material"]))
 		module_body.set_meta("amount", int(module_data["amount"]))
-		module_body.set_meta("unit_price", int(module_data["unit_price"]))
 
 		var mesh_instance := MeshInstance3D.new()
 		var box_mesh := BoxMesh.new()
@@ -158,7 +169,7 @@ func _build_interface() -> void:
 
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18.0, 18.0)
-	panel.custom_minimum_size = Vector2(300.0, 0.0)
+	panel.custom_minimum_size = Vector2(320.0, 0.0)
 	layer.add_child(panel)
 
 	var layout := VBoxContainer.new()
@@ -187,14 +198,19 @@ func _build_interface() -> void:
 	sell_button.pressed.connect(_sell_all_salvage)
 	layout.add_child(sell_button)
 
+	var save_button := Button.new()
+	save_button.text = "SAVE GAME"
+	save_button.pressed.connect(_save_game)
+	layout.add_child(save_button)
+
 	prompt_label = Label.new()
 	prompt_label.anchor_left = 0.5
 	prompt_label.anchor_top = 0.84
 	prompt_label.anchor_right = 0.5
 	prompt_label.anchor_bottom = 0.84
-	prompt_label.offset_left = -260.0
+	prompt_label.offset_left = -280.0
 	prompt_label.offset_top = -18.0
-	prompt_label.offset_right = 260.0
+	prompt_label.offset_right = 280.0
 	prompt_label.offset_bottom = 30.0
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_label.add_theme_font_size_override("font_size", 21)
@@ -265,22 +281,68 @@ func _dismantle_target() -> void:
 	var recovered_label := str(target_module.get_meta("module_label"))
 	target_module.queue_free()
 	target_module = null
-	status_label.text = "Recovered %s: +%d %s" % [recovered_label, recovered_amount, material_name]
+	status_label.text = "DISMANTLED: %s\nRecovered +%d %s | Estimated value: $%d" % [recovered_label, recovered_amount, material_name, recovered_amount * int(MATERIAL_PRICES[material_name])]
+	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
 	_refresh_interface()
+	_save_game()
+
+func _get_inventory_value() -> int:
+	var total := 0
+	for material_name in inventory.keys():
+		total += int(inventory[material_name]) * int(MATERIAL_PRICES.get(material_name, 0))
+	return total
 
 func _sell_all_salvage() -> void:
-	var earned := 0
-	for module_data in MODULES:
-		if removed_modules.has(str(module_data["id"])):
-			earned += int(module_data["amount"]) * int(module_data["unit_price"])
+	var earned := _get_inventory_value()
 	if earned <= 0:
 		status_label.text = "Nothing to sell. Dismantle a generator module first."
+		status_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.42))
 		return
 	cash += earned
 	inventory.clear()
 	removed_modules.clear()
-	status_label.text = "Sale complete! You earned $%d." % earned
+	status_label.text = "SALE COMPLETE!\nSold sorted materials for $%d. Cash balance: $%d" % [earned, cash]
+	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
 	_refresh_interface()
+	_save_game()
+
+func _save_game() -> void:
+	var save_data := {
+		"cash": cash,
+		"inventory": inventory,
+		"removed_modules": removed_modules
+	}
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		if is_instance_valid(status_label):
+			status_label.text = "Save failed: unable to write save file."
+		return
+	file.store_string(JSON.stringify(save_data))
+	if is_instance_valid(status_label):
+		status_label.text = "GAME SAVED  |  Your scrapyard progress is safe."
+		status_label.add_theme_color_override("font_color", Color(0.55, 0.82, 1.0))
+
+func _load_game() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file == null:
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not (parsed is Dictionary):
+		return
+	cash = int(parsed.get("cash", 250))
+	var saved_inventory: Variant = parsed.get("inventory", {})
+	if saved_inventory is Dictionary:
+		inventory = saved_inventory
+	var saved_removed: Variant = parsed.get("removed_modules", [])
+	if saved_removed is Array:
+		for module_id in saved_removed:
+			var id := str(module_id)
+			removed_modules.append(id)
+			var module_node := get_node_or_null(NodePath(id))
+			if module_node != null:
+				module_node.queue_free()
 
 func _refresh_interface() -> void:
 	cash_label.text = "Cash: $%d" % cash
@@ -289,5 +351,5 @@ func _refresh_interface() -> void:
 	else:
 		var inventory_lines := PackedStringArray()
 		for material_name in inventory.keys():
-			inventory_lines.append("%s: %d" % [material_name, int(inventory[material_name])])
-		inventory_label.text = "Salvage:\n" + "\n".join(inventory_lines)
+			inventory_lines.append("%s: %d  ($%d)" % [material_name, int(inventory[material_name]), int(inventory[material_name]) * int(MATERIAL_PRICES.get(material_name, 0))])
+		inventory_label.text = "Salvage (market estimate $%d):\n" % _get_inventory_value() + "\n".join(inventory_lines)
