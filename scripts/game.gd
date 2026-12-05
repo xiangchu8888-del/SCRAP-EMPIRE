@@ -54,38 +54,76 @@ func _notification(what: int) -> void:
 func _build_environment() -> void:
 	var floor_mesh := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(26.0, 26.0)
+	plane.size = Vector2(30.0, 30.0)
 	floor_mesh.mesh = plane
 	var floor_material := StandardMaterial3D.new()
-	floor_material.albedo_color = Color(0.22, 0.27, 0.24)
+	floor_material.albedo_color = Color(0.30, 0.34, 0.29)
+	floor_material.roughness = 1.0
 	floor_mesh.material_override = floor_material
 	add_child(floor_mesh)
-
 	var floor_body := StaticBody3D.new()
 	var floor_collision := CollisionShape3D.new()
 	var floor_shape := BoxShape3D.new()
-	floor_shape.size = Vector3(26.0, 0.2, 26.0)
+	floor_shape.size = Vector3(30.0, 0.2, 30.0)
 	floor_collision.shape = floor_shape
 	floor_collision.position.y = -0.1
 	floor_body.add_child(floor_collision)
 	add_child(floor_body)
-
-	_add_static_box(Vector3(0.0, 0.8, -5.0), Vector3(9.0, 1.6, 0.25), Color(0.34, 0.31, 0.25))
-
+	_add_static_box(Vector3(0.0, 0.8, -7.0), Vector3(12.0, 1.6, 0.28), Color(0.42, 0.39, 0.31))
+	_add_static_box(Vector3(-7.0, 1.0, 0.0), Vector3(0.22, 2.0, 14.0), Color(0.24, 0.29, 0.27))
+	_add_static_box(Vector3(7.0, 1.0, 0.0), Vector3(0.22, 2.0, 14.0), Color(0.24, 0.29, 0.27))
+	_add_visual_box(Vector3(0.0, 0.012, 2.65), Vector3(5.6, 0.018, 0.10), Color(0.91, 0.69, 0.20))
+	_add_visual_box(Vector3(0.0, 0.012, 3.05), Vector3(5.6, 0.018, 0.10), Color(0.91, 0.69, 0.20))
+	for x in [-2.55, 2.55]:
+		_add_visual_box(Vector3(x, 0.018, 2.85), Vector3(0.10, 0.025, 0.48), Color(0.91, 0.69, 0.20))
+	_add_visual_box(Vector3(0.0, 0.025, -0.15), Vector3(4.2, 0.035, 3.8), Color(0.35, 0.37, 0.33))
+	_add_scrap_pile(Vector3(-4.2, 0.0, -1.7), 1.0)
+	_add_scrap_pile(Vector3(4.4, 0.0, -2.0), 0.85)
+	_add_scrap_pile(Vector3(-4.4, 0.0, 3.2), 0.72)
+	_add_yard_lamp(Vector3(-6.2, 0.0, -5.2))
+	_add_yard_lamp(Vector3(6.2, 0.0, -5.2))
+	_add_visual_box(Vector3(0.0, 0.48, -6.78), Vector3(3.4, 0.95, 0.10), Color(0.19, 0.28, 0.26))
+	_add_visual_box(Vector3(0.0, 0.98, -6.70), Vector3(2.9, 0.08, 0.06), Color(0.88, 0.67, 0.22))
 	var sunlight := DirectionalLight3D.new()
-	sunlight.rotation_degrees = Vector3(-52.0, -28.0, 0.0)
-	sunlight.light_energy = 1.25
+	sunlight.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	sunlight.light_energy = 1.35
+	sunlight.shadow_enabled = true
 	add_child(sunlight)
-
 	var world := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.22, 0.36, 0.49)
+	sky_material.sky_horizon_color = Color(0.72, 0.77, 0.72)
+	sky_material.ground_bottom_color = Color(0.18, 0.21, 0.20)
+	sky_material.ground_horizon_color = Color(0.48, 0.52, 0.48)
+	environment.sky.sky_material = sky_material
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.58, 0.61, 0.64)
-	environment.ambient_light_energy = 0.7
+	environment.ambient_light_color = Color(0.68, 0.72, 0.70)
+	environment.ambient_light_energy = 0.85
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world.environment = environment
 	add_child(world)
+
+func _add_scrap_pile(center: Vector3, scale_factor: float) -> void:
+	var colors := [Color(0.38, 0.43, 0.43), Color(0.55, 0.38, 0.24), Color(0.24, 0.31, 0.32), Color(0.62, 0.57, 0.39)]
+	for i in range(8):
+		var piece := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.55, 0.34, 0.48) * scale_factor
+		piece.mesh = mesh
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = colors[i % colors.size()]
+		mat.roughness = 0.9
+		piece.material_override = mat
+		piece.position = center + Vector3(float((i % 3) - 1) * 0.42, 0.18 + float(i / 3) * 0.22, float((i % 2) * 0.38 - 0.2)) * scale_factor
+		piece.rotation_degrees = Vector3(float(i * 9), float(i * 31), float((i % 3) * 8 - 8))
+		add_child(piece)
+
+func _add_yard_lamp(base: Vector3) -> void:
+	_add_visual_box(base + Vector3(0.0, 1.75, 0.0), Vector3(0.10, 3.5, 0.10), Color(0.20, 0.24, 0.24))
+	_add_visual_box(base + Vector3(0.0, 3.48, 0.0), Vector3(0.62, 0.12, 0.34), Color(0.88, 0.72, 0.36))
 
 func _build_generator() -> void:
 	_add_static_box(Vector3(0.0, 0.18, 0.0), Vector3(2.2, 0.3, 1.65), Color(0.12, 0.15, 0.16))
@@ -106,7 +144,8 @@ func _build_generator() -> void:
 		mesh_instance.mesh = box_mesh
 		var material := StandardMaterial3D.new()
 		material.albedo_color = module_data["color"]
-		material.metallic = 0.32
+		material.metallic = 0.48
+		material.roughness = 0.62
 		mesh_instance.material_override = material
 		module_body.add_child(mesh_instance)
 		_add_module_details(module_body, str(module_data["id"]), module_data["size"])
@@ -250,6 +289,21 @@ func _build_player_visual() -> void:
 	_add_character_capsule(body_root, "左腿", Vector3(-0.13, 0.43, 0.0), 0.12, 0.72, Color(0.12, 0.16, 0.19))
 	_add_character_capsule(body_root, "右腿", Vector3(0.13, 0.43, 0.0), 0.12, 0.72, Color(0.12, 0.16, 0.19))
 	_add_character_box(body_root, Vector3(0.0, 1.34, 0.23), Vector3(0.30, 0.10, 0.035), Color(0.86, 0.66, 0.20))
+	_add_character_sphere(body_root, "安全帽", Vector3(0.0, 1.77, 0.0), 0.22, Color(0.94, 0.66, 0.12))
+	var helmet_brim := MeshInstance3D.new()
+	var brim_mesh := CylinderMesh.new()
+	brim_mesh.top_radius = 0.22
+	brim_mesh.bottom_radius = 0.25
+	brim_mesh.height = 0.045
+	helmet_brim.mesh = brim_mesh
+	var brim_material := StandardMaterial3D.new()
+	brim_material.albedo_color = Color(0.98, 0.72, 0.16)
+	helmet_brim.material_override = brim_material
+	helmet_brim.position = Vector3(0.0, 1.68, 0.0)
+	body_root.add_child(helmet_brim)
+	_add_character_box(body_root, Vector3(-0.22, 0.92, 0.18), Vector3(0.16, 0.22, 0.12), Color(0.12, 0.18, 0.20))
+	_add_character_box(body_root, Vector3(0.22, 0.92, 0.18), Vector3(0.16, 0.22, 0.12), Color(0.12, 0.18, 0.20))
+
 
 func _add_character_capsule(parent: Node3D, part_name: String, part_position: Vector3, radius: float, height: float, tint: Color, rotation_degrees: Vector3 = Vector3.ZERO) -> void:
 	var part := MeshInstance3D.new()
@@ -311,6 +365,7 @@ func _build_interface() -> void:
 
 	var heading := Label.new()
 	heading.text = "废品帝国  |  原型 01"
+	heading.add_theme_font_size_override("font_size", 22)
 	layout.add_child(heading)
 
 	cash_label = Label.new()
