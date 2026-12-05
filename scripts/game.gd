@@ -83,6 +83,15 @@ func _build_environment() -> void:
 	_add_scrap_pile(Vector3(-4.4, 0.0, 3.2), 0.72)
 	_add_yard_lamp(Vector3(-6.2, 0.0, -5.2))
 	_add_yard_lamp(Vector3(6.2, 0.0, -5.2))
+	# Expand the yard into a readable industrial worksite with storage and sorting zones.
+	_add_storage_container(Vector3(-5.0, 0.0, -4.0), Color(0.22, 0.39, 0.43))
+	_add_storage_container(Vector3(5.0, 0.0, -4.0), Color(0.55, 0.34, 0.20))
+	_add_yard_barrel(Vector3(-3.5, 0.0, 2.1), Color(0.72, 0.30, 0.16))
+	_add_yard_barrel(Vector3(-3.0, 0.0, 2.45), Color(0.22, 0.39, 0.55))
+	_add_yard_barrel(Vector3(3.8, 0.0, 2.0), Color(0.72, 0.56, 0.18))
+	_add_pallet_stack(Vector3(4.7, 0.0, 3.7))
+	_add_fence_details()
+	_add_yard_sign(Vector3(0.0, 2.0, -6.48))
 	_add_visual_box(Vector3(0.0, 0.48, -6.78), Vector3(3.4, 0.95, 0.10), Color(0.19, 0.28, 0.26))
 	_add_visual_box(Vector3(0.0, 0.98, -6.70), Vector3(2.9, 0.08, 0.06), Color(0.88, 0.67, 0.22))
 	var sunlight := DirectionalLight3D.new()
@@ -121,6 +130,57 @@ func _add_scrap_pile(center: Vector3, scale_factor: float) -> void:
 		piece.position = center + Vector3(float((i % 3) - 1) * 0.42, 0.18 + float(i / 3) * 0.22, float((i % 2) * 0.38 - 0.2)) * scale_factor
 		piece.rotation_degrees = Vector3(float(i * 9), float(i * 31), float((i % 3) * 8 - 8))
 		add_child(piece)
+
+func _add_storage_container(base: Vector3, tint: Color) -> void:
+	_add_visual_box(base + Vector3(0.0, 0.72, 0.0), Vector3(2.6, 1.44, 1.35), tint)
+	for x in [-1.18, -0.86, -0.54, -0.22, 0.10, 0.42, 0.74, 1.06, 1.18]:
+		_add_visual_box(base + Vector3(x, 0.72, 0.69), Vector3(0.045, 1.30, 0.035), tint.lightened(0.18))
+	_add_visual_box(base + Vector3(0.0, 1.47, 0.0), Vector3(2.72, 0.08, 1.43), tint.darkened(0.18))
+	_add_visual_box(base + Vector3(0.0, 0.12, 0.0), Vector3(2.72, 0.12, 1.43), Color(0.16, 0.19, 0.19))
+
+func _add_yard_barrel(base: Vector3, tint: Color) -> void:
+	var barrel := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.28
+	mesh.bottom_radius = 0.28
+	mesh.height = 0.82
+	mesh.radial_segments = 12
+	barrel.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.metallic = 0.42
+	material.roughness = 0.58
+	barrel.material_override = material
+	barrel.position = base + Vector3(0.0, 0.41, 0.0)
+	add_child(barrel)
+	for y in [0.20, 0.62]:
+		_add_visual_box(base + Vector3(0.0, y, 0.285), Vector3(0.50, 0.035, 0.025), tint.darkened(0.3))
+
+func _add_pallet_stack(base: Vector3) -> void:
+	for y in [0.10, 0.22]:
+		for z in [-0.28, 0.0, 0.28]:
+			_add_visual_box(base + Vector3(0.0, y, z), Vector3(1.25, 0.08, 0.12), Color(0.48, 0.31, 0.18))
+	for x in [-0.48, 0.0, 0.48]:
+		_add_visual_box(base + Vector3(x, 0.16, 0.0), Vector3(0.12, 0.18, 0.78), Color(0.34, 0.23, 0.15))
+
+func _add_fence_details() -> void:
+	for z in [-6.5, -4.5, -2.5, -0.5, 1.5, 3.5, 5.5]:
+		for x in [-6.88, 6.88]:
+			_add_visual_box(Vector3(x, 1.05, z), Vector3(0.12, 2.1, 0.12), Color(0.18, 0.23, 0.23))
+		_add_visual_box(Vector3(0.0, 1.92, z), Vector3(13.8, 0.07, 0.07), Color(0.32, 0.38, 0.37))
+	_add_visual_box(Vector3(-6.88, 1.35, 0.0), Vector3(0.08, 0.08, 13.5), Color(0.32, 0.38, 0.37))
+	_add_visual_box(Vector3(6.88, 1.35, 0.0), Vector3(0.08, 0.08, 13.5), Color(0.32, 0.38, 0.37))
+
+func _add_yard_sign(sign_position: Vector3) -> void:
+	var sign := Label3D.new()
+	if chinese_font != null:
+		sign.font = chinese_font
+	sign.text = "废品帝国  ·  分类回收区"
+	sign.position = sign_position
+	sign.font_size = 34
+	sign.modulate = Color(1.0, 0.82, 0.48)
+	sign.outline_size = 8
+	add_child(sign)
 
 func _add_yard_lamp(base: Vector3) -> void:
 	_add_visual_box(base + Vector3(0.0, 1.75, 0.0), Vector3(0.10, 3.5, 0.10), Color(0.20, 0.24, 0.24))
