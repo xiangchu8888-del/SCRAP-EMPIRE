@@ -102,6 +102,7 @@ func _build_environment() -> void:
 	_add_sorting_station(Vector3(-4.7, 0.0, 3.55))
 	_add_workbench(Vector3(4.85, 0.0, 0.15))
 	_add_tire_stack(Vector3(-5.0, 0.0, 1.0))
+	_add_environment_art_pass()
 	_add_visual_box(Vector3(0.0, 0.48, -6.78), Vector3(3.4, 0.95, 0.10), Color(0.19, 0.28, 0.26))
 	_add_visual_box(Vector3(0.0, 0.98, -6.70), Vector3(2.9, 0.08, 0.06), Color(0.88, 0.67, 0.22))
 	var sunlight := DirectionalLight3D.new()
@@ -278,6 +279,7 @@ func _build_generator() -> void:
 		add_child(module_body)
 
 	_add_generator_frame()
+	_add_generator_art_pass()
 	var machine_sign := Label3D.new()
 	if chinese_font != null:
 		machine_sign.font = chinese_font
@@ -956,3 +958,119 @@ func _load_chinese_font() -> void:
 	var font_resource: Resource = load("res://assets/fonts/NotoSansCJKsc-Regular.otf")
 	if font_resource is Font:
 		chinese_font = font_resource as Font
+
+
+func _add_environment_art_pass() -> void:
+	# Concrete service-yard markings, drain channels and safety bollards.
+	var line_color := Color(0.78, 0.72, 0.52)
+	for z in [-5.7, -3.8, -1.9, 0.0, 1.9, 3.8, 5.7]:
+		_add_visual_box(Vector3(-1.95, 0.018, z), Vector3(0.035, 0.012, 0.72), line_color)
+		_add_visual_box(Vector3(1.95, 0.018, z), Vector3(0.035, 0.012, 0.72), line_color)
+	for x in [-2.7, 2.7]:
+		_add_visual_box(Vector3(x, 0.022, -0.15), Vector3(0.07, 0.014, 4.0), Color(0.88, 0.68, 0.22))
+	# Drain grates add a readable industrial floor detail.
+	for z in [-2.2, 2.2]:
+		_add_visual_box(Vector3(0.0, 0.025, z), Vector3(1.55, 0.025, 0.22), Color(0.12, 0.16, 0.17))
+		for x in range(9):
+			_add_visual_box(Vector3(-0.68 + float(x) * 0.17, 0.043, z), Vector3(0.035, 0.012, 0.18), Color(0.43, 0.49, 0.48))
+	for x in [-2.85, 2.85]:
+		_add_safety_bollard(Vector3(x, 0.0, 2.8))
+	# Wall-mounted floodlights and small warning placards.
+	for x in [-5.8, 5.8]:
+		_add_visual_box(Vector3(x, 2.55, -6.72), Vector3(0.58, 0.28, 0.16), Color(0.24, 0.29, 0.30))
+		_add_visual_box(Vector3(x, 2.52, -6.62), Vector3(0.38, 0.10, 0.035), Color(0.96, 0.79, 0.38))
+	_add_warning_placard(Vector3(-6.72, 1.65, -1.2), "注意安全")
+	_add_warning_placard(Vector3(6.72, 1.65, 1.6), "分类作业")
+
+func _add_safety_bollard(base: Vector3) -> void:
+	var post := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.09
+	mesh.bottom_radius = 0.13
+	mesh.height = 0.82
+	mesh.radial_segments = 10
+	post.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.88, 0.57, 0.12)
+	mat.metallic = 0.28
+	post.material_override = mat
+	post.position = base + Vector3(0.0, 0.41, 0.0)
+	add_child(post)
+	for y in [0.30, 0.53]:
+		_add_visual_box(base + Vector3(0.0, y, 0.105), Vector3(0.17, 0.055, 0.025), Color(0.12, 0.15, 0.16))
+
+func _add_warning_placard(base: Vector3, caption: String) -> void:
+	_add_visual_box(base, Vector3(0.055, 0.52, 0.88), Color(0.13, 0.19, 0.20))
+	_add_visual_box(base + Vector3(-0.035, 0.0, 0.0), Vector3(0.025, 0.43, 0.76), Color(0.82, 0.58, 0.18))
+	var label := Label3D.new()
+	if chinese_font != null:
+		label.font = chinese_font
+	label.text = caption
+	label.font_size = 19
+	label.position = base + Vector3(-0.06, 0.0, 0.0)
+	label.rotation.y = PI * 0.5
+	label.modulate = Color(0.12, 0.16, 0.16)
+	add_child(label)
+
+func _add_generator_art_pass() -> void:
+	# A layered engine silhouette: hoses, exhaust, service cap, bolts and instrument panel.
+	var hose_material := StandardMaterial3D.new()
+	hose_material.albedo_color = Color(0.12, 0.16, 0.17)
+	hose_material.metallic = 0.22
+	for x in [-0.62, 0.62]:
+		var hose := MeshInstance3D.new()
+		var hose_mesh := CylinderMesh.new()
+		hose_mesh.top_radius = 0.045
+		hose_mesh.bottom_radius = 0.045
+		hose_mesh.height = 0.72
+		hose_mesh.radial_segments = 8
+		hose.mesh = hose_mesh
+		hose.material_override = hose_material
+		hose.position = Vector3(x, 1.18, -0.43)
+		hose.rotation_degrees.z = 28.0 if x < 0.0 else -28.0
+		add_child(hose)
+	# Exhaust stack and muffler.
+	var exhaust := MeshInstance3D.new()
+	var exhaust_mesh := CylinderMesh.new()
+	exhaust_mesh.top_radius = 0.075
+	exhaust_mesh.bottom_radius = 0.095
+	exhaust_mesh.height = 0.78
+	exhaust_mesh.radial_segments = 10
+	exhaust.mesh = exhaust_mesh
+	var exhaust_mat := StandardMaterial3D.new()
+	exhaust_mat.albedo_color = Color(0.25, 0.29, 0.29)
+	exhaust_mat.metallic = 0.72
+	exhaust.material_override = exhaust_mat
+	exhaust.position = Vector3(0.62, 1.55, -0.46)
+	add_child(exhaust)
+	_add_visual_box(Vector3(0.0, 1.35, 0.435), Vector3(0.54, 0.34, 0.055), Color(0.10, 0.15, 0.17))
+	_add_visual_box(Vector3(0.0, 1.36, 0.47), Vector3(0.42, 0.22, 0.025), Color(0.22, 0.34, 0.34))
+	# Small gauge face and warning lamp on the front service panel.
+	var gauge := MeshInstance3D.new()
+	var gauge_mesh := CylinderMesh.new()
+	gauge_mesh.top_radius = 0.105
+	gauge_mesh.bottom_radius = 0.105
+	gauge_mesh.height = 0.035
+	gauge.mesh = gauge_mesh
+	gauge.rotation_degrees.x = 90.0
+	gauge.position = Vector3(-0.52, 1.38, 0.49)
+	var gauge_mat := StandardMaterial3D.new()
+	gauge_mat.albedo_color = Color(0.82, 0.84, 0.77)
+	gauge.material_override = gauge_mat
+	add_child(gauge)
+	_add_visual_box(Vector3(0.48, 1.38, 0.49), Vector3(0.11, 0.11, 0.035), Color(0.84, 0.20, 0.12))
+	# Fasteners and foot pads along the chassis.
+	for x in [-0.92, 0.92]:
+		for z in [-0.68, 0.68]:
+			var bolt := MeshInstance3D.new()
+			var bolt_mesh := CylinderMesh.new()
+			bolt_mesh.top_radius = 0.045
+			bolt_mesh.bottom_radius = 0.045
+			bolt_mesh.height = 0.025
+			bolt.mesh = bolt_mesh
+			bolt.position = Vector3(x, 0.39, z)
+			var bolt_mat := StandardMaterial3D.new()
+			bolt_mat.albedo_color = Color(0.68, 0.70, 0.65)
+			bolt_mat.metallic = 0.8
+			bolt.material_override = bolt_mat
+			add_child(bolt)
