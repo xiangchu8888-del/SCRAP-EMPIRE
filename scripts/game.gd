@@ -332,7 +332,7 @@ func _dismantle_target() -> void:
 	var recovered_label := str(target_module.get_meta("module_label"))
 	target_module.queue_free()
 	target_module = null
-	status_label.text = "DISMANTLED: %s\nRecovered +%d %s | Estimated value: $%d" % [recovered_label, recovered_amount, material_name, recovered_amount * int(MATERIAL_PRICES[material_name])]
+	status_label.text = "拆解完成：%s\n获得：%d 单位%s | 预估价值：$%d" % [_display_module(recovered_label), recovered_amount, _display_material(material_name), recovered_amount * int(MATERIAL_PRICES[material_name])]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
 	_refresh_interface()
 	_save_game(false)
@@ -351,7 +351,7 @@ func _sell_all_salvage() -> void:
 		return
 	cash += earned
 	inventory.clear()
-	status_label.text = "SALE COMPLETE!\nSold sorted materials for $%d. Cash balance: $%d" % [earned, cash]
+	status_label.text = "出售完成！\n本次收入：$%d | 当前资金：$%d" % [earned, cash]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
 	_refresh_interface()
 	_save_game(false)
@@ -369,7 +369,7 @@ func _save_game(show_feedback: bool = true) -> void:
 		return
 	file.store_string(JSON.stringify(save_data))
 	if show_feedback and is_instance_valid(status_label):
-		status_label.text = "游戏已保存  |  回收场进度已 सुरक्षित"
+		status_label.text = "游戏已保存  |  回收场进度已安全保存"
 		status_label.add_theme_color_override("font_color", Color(0.55, 0.82, 1.0))
 
 func _load_game() -> void:
@@ -402,7 +402,7 @@ func _refresh_interface() -> void:
 		var inventory_lines := PackedStringArray()
 		for material_name in inventory.keys():
 			inventory_lines.append("%s：%d 单位  ($%d)" % [_display_material(str(material_name)), int(inventory[material_name]), int(inventory[material_name]) * int(MATERIAL_PRICES.get(material_name, 0))])
-		inventory_label.text = "Salvage (market estimate $%d):\n" % _get_inventory_value() + "\n".join(inventory_lines)
+		inventory_label.text = "回收材料（市场估价 $%d）：\n" % _get_inventory_value() + "\n".join(inventory_lines)
 
 func _set_move_input(direction: String, pressed: bool) -> void:
 	match direction:
