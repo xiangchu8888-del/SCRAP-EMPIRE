@@ -35,7 +35,7 @@ var move_right := false
 var manual_target_id := ""
 var chinese_font: Font
 var camera_zoom := 6.8
-var camera_target_height := 2.3
+var camera_target_height := 1.9
 
 func _ready() -> void:
 	_load_chinese_font()
@@ -149,7 +149,7 @@ func _add_static_box(box_position: Vector3, box_size: Vector3, box_color: Color)
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
-	player.position = Vector3(0.0, 1.0, 4.8)
+	player.position = Vector3(0.0, 0.9, 4.8)
 	add_child(player)
 
 	var capsule_collision := CollisionShape3D.new()
@@ -215,19 +215,33 @@ func _add_module_details(parent: Node3D, module_id: String, module_size: Vector3
 			for i in range(7):
 				_add_detail_box(parent, Vector3(-module_size.x * 0.38 + i * module_size.x * 0.126, 0.0, module_size.z * 0.5 + 0.018), Vector3(0.025, 0.48, 0.035), dark)
 
+
+func _add_visual_box(box_position: Vector3, box_size: Vector3, box_color: Color) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = box_size
+	mesh_instance.mesh = box_mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = box_color
+	material.metallic = 0.35
+	mesh_instance.material_override = material
+	mesh_instance.position = box_position
+	add_child(mesh_instance)
+
 func _add_generator_frame() -> void:
 	var frame_color := Color(0.17, 0.20, 0.20)
 	for x in [-1.05, 1.05]:
-		_add_static_box(Vector3(x, 0.58, 0.0), Vector3(0.10, 0.82, 1.72), frame_color)
-		_add_static_box(Vector3(x, 0.22, 0.0), Vector3(0.22, 0.10, 1.92), Color(0.48, 0.38, 0.20))
-	_add_static_box(Vector3(0.0, 0.35, 0.82), Vector3(1.85, 0.12, 0.10), frame_color)
-	_add_static_box(Vector3(0.0, 0.35, -0.82), Vector3(1.85, 0.12, 0.10), frame_color)
-	_add_static_box(Vector3(0.0, 1.78, -0.30), Vector3(0.12, 0.72, 0.12), Color(0.30, 0.33, 0.33))
-	_add_static_box(Vector3(0.0, 2.16, -0.30), Vector3(0.22, 0.12, 0.22), Color(0.45, 0.48, 0.46))
+		_add_visual_box(Vector3(x, 0.58, 0.0), Vector3(0.10, 0.82, 1.72), frame_color)
+		_add_visual_box(Vector3(x, 0.22, 0.0), Vector3(0.22, 0.10, 1.92), Color(0.48, 0.38, 0.20))
+	_add_visual_box(Vector3(0.0, 0.35, 0.82), Vector3(1.85, 0.12, 0.10), frame_color)
+	_add_visual_box(Vector3(0.0, 0.35, -0.82), Vector3(1.85, 0.12, 0.10), frame_color)
+	_add_visual_box(Vector3(0.0, 1.78, -0.30), Vector3(0.12, 0.72, 0.12), Color(0.30, 0.33, 0.33))
+	_add_visual_box(Vector3(0.0, 2.16, -0.30), Vector3(0.22, 0.12, 0.22), Color(0.45, 0.48, 0.46))
 
 func _build_player_visual() -> void:
 	var body_root := Node3D.new()
 	body_root.name = "VisualBody"
+	body_root.position.y = -0.9
 	player.add_child(body_root)
 	_add_character_capsule(body_root, "工作服", Vector3(0.0, 1.02, 0.0), 0.28, 0.78, Color(0.16, 0.30, 0.38))
 	_add_character_sphere(body_root, "头部", Vector3(0.0, 1.62, 0.0), 0.19, Color(0.78, 0.61, 0.46))
