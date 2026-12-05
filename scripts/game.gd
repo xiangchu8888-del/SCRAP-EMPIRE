@@ -110,7 +110,7 @@ func _build_generator() -> void:
 		add_child(module_body)
 
 	var machine_sign := Label3D.new()
-	machine_sign.text = "OLD DIESEL GENERATOR"
+	machine_sign.text = "旧柴油发电机"
 	machine_sign.position = Vector3(0.0, 2.15, 0.0)
 	machine_sign.font_size = 42
 	machine_sign.modulate = Color(1.0, 0.82, 0.48)
@@ -181,7 +181,7 @@ func _build_interface() -> void:
 	panel.add_child(layout)
 
 	var heading := Label.new()
-	heading.text = "SCRAP EMPIRE  |  PROTOTYPE 01"
+	heading.text = "废品帝国  |  原型 01"
 	layout.add_child(heading)
 
 	cash_label = Label.new()
@@ -193,23 +193,23 @@ func _build_interface() -> void:
 	layout.add_child(status_label)
 
 	dismantle_button = Button.new()
-	dismantle_button.text = "DISMANTLE TARGET"
+	dismantle_button.text = "拆解选中部件"
 	dismantle_button.disabled = true
 	dismantle_button.pressed.connect(_dismantle_target)
 	layout.add_child(dismantle_button)
 
 	var next_part_button := Button.new()
-	next_part_button.text = "NEXT PART"
+	next_part_button.text = "切换下一个部件"
 	next_part_button.pressed.connect(_select_next_part)
 	layout.add_child(next_part_button)
 
 	var sell_button := Button.new()
-	sell_button.text = "SELL ALL SALVAGE"
+	sell_button.text = "出售全部回收物"
 	sell_button.pressed.connect(_sell_all_salvage)
 	layout.add_child(sell_button)
 
 	var save_button := Button.new()
-	save_button.text = "SAVE GAME"
+	save_button.text = "保存游戏"
 	save_button.pressed.connect(_save_game)
 	layout.add_child(save_button)
 
@@ -217,7 +217,7 @@ func _build_interface() -> void:
 	movement_panel.position = Vector2(18.0, 520.0)
 	layer.add_child(movement_panel)
 	var forward_button := Button.new()
-	forward_button.text = "▲  FORWARD"
+	forward_button.text = "▲  前进"
 	forward_button.custom_minimum_size = Vector2(150.0, 42.0)
 	forward_button.button_down.connect(_set_move_input.bind("forward", true))
 	forward_button.button_up.connect(_set_move_input.bind("forward", false))
@@ -225,19 +225,19 @@ func _build_interface() -> void:
 	var horizontal_buttons := HBoxContainer.new()
 	movement_panel.add_child(horizontal_buttons)
 	var left_button := Button.new()
-	left_button.text = "◀ LEFT"
+	left_button.text = "◀ 左移"
 	left_button.custom_minimum_size = Vector2(72.0, 42.0)
 	left_button.button_down.connect(_set_move_input.bind("left", true))
 	left_button.button_up.connect(_set_move_input.bind("left", false))
 	horizontal_buttons.add_child(left_button)
 	var right_button := Button.new()
-	right_button.text = "RIGHT ▶"
+	right_button.text = "右移 ▶"
 	right_button.custom_minimum_size = Vector2(78.0, 42.0)
 	right_button.button_down.connect(_set_move_input.bind("right", true))
 	right_button.button_up.connect(_set_move_input.bind("right", false))
 	horizontal_buttons.add_child(right_button)
 	var backward_button := Button.new()
-	backward_button.text = "▼  BACKWARD"
+	backward_button.text = "▼  后退"
 	backward_button.custom_minimum_size = Vector2(150.0, 42.0)
 	backward_button.button_down.connect(_set_move_input.bind("backward", true))
 	backward_button.button_up.connect(_set_move_input.bind("backward", false))
@@ -312,10 +312,10 @@ func _physics_process(delta: float) -> void:
 			target_module = collider as StaticBody3D
 
 	if is_instance_valid(target_module):
-		prompt_label.text = "Target: " + str(target_module.get_meta("module_label")) + "  |  Click DISMANTLE TARGET or press E"
+		prompt_label.text = "当前目标：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  点击“拆解选中部件”或按 E"
 		dismantle_button.disabled = false
 	else:
-		prompt_label.text = "Right-drag to look | On-screen controls to move | NEXT PART to select"
+		prompt_label.text = "按住鼠标右键拖动调整视角 | 点击屏幕方向键移动 | 点击“切换下一个部件”选择目标"
 		dismantle_button.disabled = true
 
 func _dismantle_target() -> void:
@@ -346,7 +346,7 @@ func _get_inventory_value() -> int:
 func _sell_all_salvage() -> void:
 	var earned := _get_inventory_value()
 	if earned <= 0:
-		status_label.text = "Nothing to sell. Dismantle a generator module first."
+		status_label.text = "当前没有可出售的回收材料，请先拆解发电机部件。"
 		status_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.42))
 		return
 	cash += earned
@@ -365,11 +365,11 @@ func _save_game(show_feedback: bool = true) -> void:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
 		if is_instance_valid(status_label):
-			status_label.text = "Save failed: unable to write save file."
+			status_label.text = "保存失败：无法写入存档文件。"
 		return
 	file.store_string(JSON.stringify(save_data))
 	if show_feedback and is_instance_valid(status_label):
-		status_label.text = "GAME SAVED  |  Your scrapyard progress is safe."
+		status_label.text = "游戏已保存  |  回收场进度已 सुरक्षित"
 		status_label.add_theme_color_override("font_color", Color(0.55, 0.82, 1.0))
 
 func _load_game() -> void:
@@ -395,13 +395,13 @@ func _load_game() -> void:
 				module_node.queue_free()
 
 func _refresh_interface() -> void:
-	cash_label.text = "Cash: $%d" % cash
+	cash_label.text = "资金：$%d" % cash
 	if inventory.is_empty():
-		inventory_label.text = "Salvage: (empty)"
+		inventory_label.text = "回收材料：（空）"
 	else:
 		var inventory_lines := PackedStringArray()
 		for material_name in inventory.keys():
-			inventory_lines.append("%s: %d  ($%d)" % [material_name, int(inventory[material_name]), int(inventory[material_name]) * int(MATERIAL_PRICES.get(material_name, 0))])
+			inventory_lines.append("%s：%d 单位  ($%d)" % [_display_material(str(material_name)), int(inventory[material_name]), int(inventory[material_name]) * int(MATERIAL_PRICES.get(material_name, 0))])
 		inventory_label.text = "Salvage (market estimate $%d):\n" % _get_inventory_value() + "\n".join(inventory_lines)
 
 func _set_move_input(direction: String, pressed: bool) -> void:
@@ -424,7 +424,7 @@ func _select_next_part() -> void:
 				available_parts.append(child as StaticBody3D)
 	if available_parts.is_empty():
 		manual_target_id = ""
-		status_label.text = "No removable parts remain on this generator."
+		status_label.text = "这台发电机已经没有可拆解的部件了。"
 		return
 	var next_index := 0
 	for i in range(available_parts.size()):
@@ -433,4 +433,29 @@ func _select_next_part() -> void:
 			break
 	manual_target_id = str(available_parts[next_index].get_meta("module_id"))
 	target_module = available_parts[next_index]
-	status_label.text = "Selected: " + str(target_module.get_meta("module_label")) + "  |  Recovered value: $%d" % (int(target_module.get_meta("amount")) * int(MATERIAL_PRICES[str(target_module.get_meta("material_name"))]))
+	status_label.text = "已选中：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  回收预估价值：$%d" % (int(target_module.get_meta("amount")) * int(MATERIAL_PRICES[str(target_module.get_meta("material_name"))]))
+
+
+func _display_material(material_name: String) -> String:
+	match material_name:
+		"Steel":
+			return "钢材"
+		"Mixed metal":
+			return "混合金属"
+		"Copper":
+			return "铜材"
+		"Aluminium":
+			return "铝材"
+	return material_name
+
+func _display_module(module_name: String) -> String:
+	match module_name:
+		"Steel outer casing":
+			return "钢制外壳"
+		"Diesel engine block":
+			return "柴油发动机本体"
+		"Copper alternator":
+			return "铜制发电机"
+		"Cooling radiator":
+			return "冷却散热器"
+	return module_name
