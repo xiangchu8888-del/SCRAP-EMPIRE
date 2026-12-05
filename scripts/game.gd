@@ -57,6 +57,7 @@ var right_arm_pivot: Node3D
 var left_leg_pivot: Node3D
 var right_leg_pivot: Node3D
 var torso_visual: Node3D
+var tool_visual: Node3D
 
 func _ready() -> void:
 	_load_chinese_font()
@@ -295,6 +296,7 @@ func _build_generator() -> void:
 
 	_add_generator_frame()
 	_add_generator_art_pass()
+	_add_generator_mechanical_details()
 	var machine_sign := Label3D.new()
 	if chinese_font != null:
 		machine_sign.font = chinese_font
@@ -496,6 +498,13 @@ func _build_player_visual() -> void:
 	_add_character_sphere(body_root, "头部", Vector3(0.0, 1.62, 0.0), 0.19, Color(0.78, 0.61, 0.46))
 	left_arm_pivot = _add_animated_limb(body_root, "左臂", Vector3(-0.34, 1.32, 0.0), 0.095, 0.58, Color(0.18, 0.34, 0.42), true)
 	right_arm_pivot = _add_animated_limb(body_root, "右臂", Vector3(0.34, 1.32, 0.0), 0.095, 0.58, Color(0.18, 0.34, 0.42), true)
+	tool_visual = Node3D.new()
+	tool_visual.name = "活动扳手"
+	tool_visual.position = Vector3(0.0, -0.49, 0.11)
+	right_arm_pivot.add_child(tool_visual)
+	_add_character_box(tool_visual, Vector3(0.0, -0.06, 0.0), Vector3(0.075, 0.40, 0.075), Color(0.68, 0.40, 0.16))
+	_add_character_box(tool_visual, Vector3(0.0, 0.16, 0.0), Vector3(0.24, 0.075, 0.075), Color(0.72, 0.76, 0.73))
+	_add_character_box(tool_visual, Vector3(-0.085, 0.205, 0.0), Vector3(0.07, 0.12, 0.075), Color(0.72, 0.76, 0.73))
 	left_leg_pivot = _add_animated_limb(body_root, "左腿", Vector3(-0.13, 0.78, 0.0), 0.12, 0.72, Color(0.12, 0.16, 0.19), false)
 	right_leg_pivot = _add_animated_limb(body_root, "右腿", Vector3(0.13, 0.78, 0.0), 0.12, 0.72, Color(0.12, 0.16, 0.19), false)
 	_add_character_box(body_root, Vector3(0.0, 1.34, 0.23), Vector3(0.30, 0.10, 0.035), Color(0.86, 0.66, 0.20))
@@ -657,6 +666,9 @@ func _process(delta: float) -> void:
 	if is_instance_valid(torso_visual):
 		var breathing := sin(animation_clock * 2.2) * 0.012
 		torso_visual.position.y = lerpf(torso_visual.position.y, 1.02 + breathing - action_blend * 0.07, minf(1.0, delta * 8.0))
+	if is_instance_valid(tool_visual):
+		tool_visual.visible = action_blend > 0.05
+		tool_visual.rotation.z = lerpf(tool_visual.rotation.z, -0.55 if action_blend > 0.05 else 0.0, minf(1.0, delta * 12.0))
 
 func _add_character_sphere(parent: Node3D, part_name: String, part_position: Vector3, radius: float, tint: Color) -> void:
 	var part := MeshInstance3D.new()
@@ -913,8 +925,13 @@ func _dismantle_target() -> void:
 	removed_modules.append(module_id)
 	action_animation_time = maxf(0.25, 0.72 - float(tool_level) * 0.12)
 	var label := str(target_module.get_meta("module_label"))
-	target_module.queue_free()
+	var detached_part := target_module
 	target_module = null
+	var detach_tween := create_tween()
+	detach_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	detach_tween.tween_property(detached_part, "position", detached_part.position + Vector3(0.0, 0.38, 0.0), 0.38)
+	detach_tween.parallel().tween_property(detached_part, "rotation", detached_part.rotation + Vector3(0.18, 0.32, 0.12), 0.38)
+	detach_tween.tween_callback(Callable(detached_part, "queue_free"))
 	var note := "拆解顺序正确，零件得到保护。" if sequence_penalty == 0 else "未先拆外壳，内部零件完整度 -18%。"
 	status_label.text = "完整拆解：%s\n完整度 %d%% | 二手估值 $%d\n%s" % [_display_module(label), integrity, part_value, note]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
@@ -1166,6 +1183,11 @@ func _inspect_target() -> void:
 	var material_name := str(target_module.get_meta("material_name"))
 	var value := bonus * int(MATERIAL_PRICES[material_name])
 	var health := int(target_module.get_meta("base_condition"))
+	var target_mesh := target_module.get_node_or_null("MeshInstance3D") as MeshInstance3D
+	if target_mesh != null and target_mesh.material_override is StandardMaterial3D:
+		var inspected_material := (target_mesh.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+		inspected_material.albedo_color = inspected_material.albedo_color.lerp(Color(0.88, 0.66, 0.30), 0.22)
+		target_mesh.material_override = inspected_material
 	var estimate := int(round(float(int(target_module.get_meta("amount")) * int(MATERIAL_PRICES[material_name])) * (0.75 + float(health) * 0.005)))
 	status_label.text = "鉴定结果：%s\n机械健康度：%d%% | %s\n隐藏资源：%d单位%s\n二手零件参考价：$%d" % [_display_module(str(target_module.get_meta("module_label"))), health, condition, bonus, _display_material(material_name), estimate + value]
 	status_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
@@ -1254,6 +1276,88 @@ func _add_warning_placard(base: Vector3, caption: String) -> void:
 	label.rotation.y = PI * 0.5
 	label.modulate = Color(0.12, 0.16, 0.16)
 	add_child(label)
+
+func _add_generator_mechanical_details() -> void:
+	# Fuel system, battery, starter motor, flywheel and service hardware.
+	var tank := MeshInstance3D.new()
+	var tank_mesh := CylinderMesh.new()
+	tank_mesh.top_radius = 0.28
+	tank_mesh.bottom_radius = 0.28
+	tank_mesh.height = 0.72
+	tank_mesh.radial_segments = 12
+	tank.mesh = tank_mesh
+	var tank_mat := StandardMaterial3D.new()
+	tank_mat.albedo_color = Color(0.42, 0.48, 0.43)
+	tank_mat.metallic = 0.52
+	tank_mat.roughness = 0.58
+	tank.material_override = tank_mat
+	tank.position = Vector3(-0.60, 1.58, -0.53)
+	tank.rotation_degrees.z = 90.0
+	add_child(tank)
+	_add_visual_box(Vector3(-0.60, 1.98, -0.53), Vector3(0.16, 0.08, 0.16), Color(0.18, 0.22, 0.22))
+	# Battery casing and terminals on the service side.
+	_add_visual_box(Vector3(0.82, 0.78, 0.62), Vector3(0.42, 0.42, 0.48), Color(0.18, 0.25, 0.27))
+	_add_visual_box(Vector3(0.82, 1.01, 0.62), Vector3(0.36, 0.045, 0.40), Color(0.12, 0.16, 0.17))
+	_add_visual_box(Vector3(0.70, 1.06, 0.62), Vector3(0.07, 0.07, 0.07), Color(0.78, 0.20, 0.14))
+	_add_visual_box(Vector3(0.94, 1.06, 0.62), Vector3(0.07, 0.07, 0.07), Color(0.20, 0.28, 0.76))
+	# Starter motor and mounting flange.
+	var starter := MeshInstance3D.new()
+	var starter_mesh := CylinderMesh.new()
+	starter_mesh.top_radius = 0.16
+	starter_mesh.bottom_radius = 0.16
+	starter_mesh.height = 0.38
+	starter_mesh.radial_segments = 12
+	starter.mesh = starter_mesh
+	var starter_mat := StandardMaterial3D.new()
+	starter_mat.albedo_color = Color(0.34, 0.39, 0.40)
+	starter_mat.metallic = 0.76
+	starter.material_override = starter_mat
+	starter.position = Vector3(0.30, 0.66, 0.54)
+	starter.rotation_degrees.x = 90.0
+	add_child(starter)
+	# Flywheel housing and pulley.
+	var flywheel := MeshInstance3D.new()
+	var flywheel_mesh := CylinderMesh.new()
+	flywheel_mesh.top_radius = 0.34
+	flywheel_mesh.bottom_radius = 0.34
+	flywheel_mesh.height = 0.12
+	flywheel_mesh.radial_segments = 20
+	flywheel.mesh = flywheel_mesh
+	var flywheel_mat := StandardMaterial3D.new()
+	flywheel_mat.albedo_color = Color(0.22, 0.27, 0.28)
+	flywheel_mat.metallic = 0.82
+	flywheel_mat.roughness = 0.42
+	flywheel.material_override = flywheel_mat
+	flywheel.position = Vector3(-0.90, 0.92, -0.18)
+	flywheel.rotation_degrees.z = 90.0
+	add_child(flywheel)
+	var pulley := MeshInstance3D.new()
+	var pulley_mesh := CylinderMesh.new()
+	pulley_mesh.top_radius = 0.15
+	pulley_mesh.bottom_radius = 0.15
+	pulley_mesh.height = 0.18
+	pulley_mesh.radial_segments = 16
+	pulley.mesh = pulley_mesh
+	pulley.material_override = flywheel_mat
+	pulley.position = Vector3(-1.00, 0.92, -0.18)
+	pulley.rotation_degrees.z = 90.0
+	add_child(pulley)
+	# Service label and visible fasteners.
+	_add_visual_box(Vector3(-0.62, 1.22, 0.48), Vector3(0.34, 0.20, 0.035), Color(0.82, 0.68, 0.30))
+	_add_visual_box(Vector3(-0.62, 1.22, 0.505), Vector3(0.22, 0.035, 0.018), Color(0.16, 0.20, 0.20))
+	for x in [-0.72, -0.48, 0.48, 0.72]:
+		var fastener := MeshInstance3D.new()
+		var fastener_mesh := CylinderMesh.new()
+		fastener_mesh.top_radius = 0.035
+		fastener_mesh.bottom_radius = 0.035
+		fastener_mesh.height = 0.025
+		fastener.mesh = fastener_mesh
+		fastener.position = Vector3(x, 1.30, 0.54)
+		var fastener_mat := StandardMaterial3D.new()
+		fastener_mat.albedo_color = Color(0.76, 0.78, 0.72)
+		fastener_mat.metallic = 0.85
+		fastener.material_override = fastener_mat
+		add_child(fastener)
 
 func _add_generator_art_pass() -> void:
 	# A layered engine silhouette: hoses, exhaust, service cap, bolts and instrument panel.
