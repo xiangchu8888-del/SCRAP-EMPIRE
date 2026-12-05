@@ -14,6 +14,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download Simplified Chinese font
+        run: |
+          mkdir -p assets/fonts
+          wget -q "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf" -O assets/fonts/NotoSansCJKsc-Regular.otf
       - name: Import and parse project
         run: godot --headless --editor --path . --quit
       - name: Run project briefly
