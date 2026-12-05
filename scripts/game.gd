@@ -37,6 +37,13 @@ var chinese_font: Font
 var camera_zoom := 6.8
 var camera_dragging := false
 var camera_target_height := 1.9
+var animation_clock := 0.0
+var action_animation_time := 0.0
+var left_arm_pivot: Node3D
+var right_arm_pivot: Node3D
+var left_leg_pivot: Node3D
+var right_leg_pivot: Node3D
+var torso_visual: Node3D
 
 func _ready() -> void:
 	_load_chinese_font()
@@ -394,12 +401,16 @@ func _build_player_visual() -> void:
 	body_root.name = "VisualBody"
 	body_root.position.y = -0.9
 	player.add_child(body_root)
-	_add_character_capsule(body_root, "工作服", Vector3(0.0, 1.02, 0.0), 0.28, 0.78, Color(0.16, 0.30, 0.38))
+	torso_visual = Node3D.new()
+	torso_visual.name = "TorsoAnimated"
+	torso_visual.position = Vector3(0.0, 1.02, 0.0)
+	body_root.add_child(torso_visual)
+	_add_character_capsule(torso_visual, "工作服", Vector3.ZERO, 0.28, 0.78, Color(0.16, 0.30, 0.38))
 	_add_character_sphere(body_root, "头部", Vector3(0.0, 1.62, 0.0), 0.19, Color(0.78, 0.61, 0.46))
-	_add_character_capsule(body_root, "左臂", Vector3(-0.34, 1.05, 0.0), 0.095, 0.58, Color(0.18, 0.34, 0.42), Vector3(0.0, 0.0, -12.0))
-	_add_character_capsule(body_root, "右臂", Vector3(0.34, 1.05, 0.0), 0.095, 0.58, Color(0.18, 0.34, 0.42), Vector3(0.0, 0.0, 12.0))
-	_add_character_capsule(body_root, "左腿", Vector3(-0.13, 0.43, 0.0), 0.12, 0.72, Color(0.12, 0.16, 0.19))
-	_add_character_capsule(body_root, "右腿", Vector3(0.13, 0.43, 0.0), 0.12, 0.72, Color(0.12, 0.16, 0.19))
+	left_arm_pivot = _add_animated_limb(body_root, "左臂", Vector3(-0.34, 1.32, 0.0), 0.095, 0.58, Color(0.18, 0.34, 0.42), true)
+	right_arm_pivot = _add_animated_limb(body_root, "右臂", Vector3(0.34, 1.32, 0.0), 0.095, 0.58, Color(0.18, 0.34, 0.42), true)
+	left_leg_pivot = _add_animated_limb(body_root, "左腿", Vector3(-0.13, 0.78, 0.0), 0.12, 0.72, Color(0.12, 0.16, 0.19), false)
+	right_leg_pivot = _add_animated_limb(body_root, "右腿", Vector3(0.13, 0.78, 0.0), 0.12, 0.72, Color(0.12, 0.16, 0.19), false)
 	_add_character_box(body_root, Vector3(0.0, 1.34, 0.23), Vector3(0.30, 0.10, 0.035), Color(0.86, 0.66, 0.20))
 	_add_character_sphere(body_root, "安全帽", Vector3(0.0, 1.77, 0.0), 0.22, Color(0.94, 0.66, 0.12))
 	var helmet_brim := MeshInstance3D.new()
@@ -423,19 +434,52 @@ func _build_player_visual() -> void:
 	_add_character_box(body_root, Vector3(0.22, 0.92, 0.18), Vector3(0.16, 0.22, 0.12), Color(0.12, 0.18, 0.20))
 	_add_character_box(body_root, Vector3(-0.22, 0.88, 0.245), Vector3(0.12, 0.14, 0.035), Color(0.64, 0.39, 0.18))
 	_add_character_box(body_root, Vector3(0.22, 0.88, 0.245), Vector3(0.12, 0.14, 0.035), Color(0.64, 0.39, 0.18))
-	_add_character_box(body_root, Vector3(-0.34, 0.76, 0.0), Vector3(0.20, 0.16, 0.22), Color(0.18, 0.22, 0.22))
-	_add_character_box(body_root, Vector3(0.34, 0.76, 0.0), Vector3(0.20, 0.16, 0.22), Color(0.18, 0.22, 0.22))
-	_add_character_box(body_root, Vector3(-0.13, 0.12, 0.07), Vector3(0.25, 0.22, 0.38), Color(0.10, 0.13, 0.15))
-	_add_character_box(body_root, Vector3(0.13, 0.12, 0.07), Vector3(0.25, 0.22, 0.38), Color(0.10, 0.13, 0.15))
-	_add_character_box(body_root, Vector3(-0.13, 0.22, 0.255), Vector3(0.24, 0.055, 0.035), Color(0.42, 0.48, 0.48))
-	_add_character_box(body_root, Vector3(0.13, 0.22, 0.255), Vector3(0.24, 0.055, 0.035), Color(0.42, 0.48, 0.48))
-	_add_character_sphere(body_root, "左手防护手套", Vector3(-0.36, 0.72, 0.0), 0.105, Color(0.72, 0.48, 0.20))
-	_add_character_sphere(body_root, "右手防护手套", Vector3(0.36, 0.72, 0.0), 0.105, Color(0.72, 0.48, 0.20))
+
 	_add_character_box(body_root, Vector3(0.0, 1.88, 0.02), Vector3(0.12, 0.08, 0.10), Color(0.96, 0.78, 0.28))
 	_add_character_box(body_root, Vector3(0.0, 1.68, 0.18), Vector3(0.035, 0.16, 0.025), Color(0.28, 0.30, 0.28))
 	_add_character_sphere(body_root, "左眼", Vector3(-0.07, 1.64, 0.17), 0.022, Color(0.12, 0.13, 0.13))
 	_add_character_sphere(body_root, "右眼", Vector3(0.07, 1.64, 0.17), 0.022, Color(0.12, 0.13, 0.13))
 
+
+func _add_animated_limb(parent: Node3D, part_name: String, pivot_position: Vector3, radius: float, height: float, tint: Color, is_arm: bool) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = part_name + "动画轴"
+	pivot.position = pivot_position
+	parent.add_child(pivot)
+	var part := MeshInstance3D.new()
+	part.name = part_name
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	part.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 0.82
+	part.material_override = material
+	part.position.y = -height * 0.34
+	pivot.add_child(part)
+	if is_arm:
+		var glove := MeshInstance3D.new()
+		var glove_mesh := SphereMesh.new()
+		glove_mesh.radius = 0.105
+		glove_mesh.height = 0.21
+		glove.mesh = glove_mesh
+		var glove_material := StandardMaterial3D.new()
+		glove_material.albedo_color = Color(0.72, 0.48, 0.20)
+		glove.material_override = glove_material
+		glove.position.y = -height * 0.78
+		pivot.add_child(glove)
+	else:
+		var boot := MeshInstance3D.new()
+		var boot_mesh := BoxMesh.new()
+		boot_mesh.size = Vector3(0.25, 0.22, 0.38)
+		boot.mesh = boot_mesh
+		var boot_material := StandardMaterial3D.new()
+		boot_material.albedo_color = Color(0.10, 0.13, 0.15)
+		boot.material_override = boot_material
+		boot.position = Vector3(0.0, -height * 0.90, 0.07)
+		pivot.add_child(boot)
+	return pivot
 
 func _add_character_capsule(parent: Node3D, part_name: String, part_position: Vector3, radius: float, height: float, tint: Color, rotation_degrees: Vector3 = Vector3.ZERO) -> void:
 	var part := MeshInstance3D.new()
@@ -451,6 +495,29 @@ func _add_character_capsule(parent: Node3D, part_name: String, part_position: Ve
 	part.position = part_position
 	part.rotation_degrees = rotation_degrees
 	parent.add_child(part)
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(player):
+		return
+	animation_clock += delta
+	action_animation_time = maxf(0.0, action_animation_time - delta)
+	var planar_speed := Vector2(player.velocity.x, player.velocity.z).length()
+	var walk_amount := clampf(planar_speed / 4.2, 0.0, 1.0)
+	var walk_phase := animation_clock * 9.5
+	var leg_swing := sin(walk_phase) * 0.62 * walk_amount
+	var arm_swing := sin(walk_phase + PI) * 0.48 * walk_amount
+	var action_blend := 1.0 if action_animation_time > 0.0 else 0.0
+	if is_instance_valid(left_leg_pivot):
+		left_leg_pivot.rotation.x = lerpf(left_leg_pivot.rotation.x, leg_swing, minf(1.0, delta * 12.0))
+	if is_instance_valid(right_leg_pivot):
+		right_leg_pivot.rotation.x = lerpf(right_leg_pivot.rotation.x, -leg_swing, minf(1.0, delta * 12.0))
+	if is_instance_valid(left_arm_pivot):
+		left_arm_pivot.rotation.x = lerpf(left_arm_pivot.rotation.x, arm_swing - action_blend * 0.85, minf(1.0, delta * 10.0))
+	if is_instance_valid(right_arm_pivot):
+		right_arm_pivot.rotation.x = lerpf(right_arm_pivot.rotation.x, -arm_swing - action_blend * 0.85, minf(1.0, delta * 10.0))
+	if is_instance_valid(torso_visual):
+		var breathing := sin(animation_clock * 2.2) * 0.012
+		torso_visual.position.y = lerpf(torso_visual.position.y, 1.02 + breathing - action_blend * 0.07, minf(1.0, delta * 8.0))
 
 func _add_character_sphere(parent: Node3D, part_name: String, part_position: Vector3, radius: float, tint: Color) -> void:
 	var part := MeshInstance3D.new()
@@ -668,6 +735,7 @@ func _physics_process(delta: float) -> void:
 func _dismantle_target() -> void:
 	if not is_instance_valid(target_module):
 		return
+	action_animation_time = 0.72
 	var module_id := str(target_module.get_meta("module_id"))
 	manual_target_id = ""
 	if removed_modules.has(module_id):
