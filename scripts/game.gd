@@ -130,13 +130,25 @@ func _build_player() -> void:
 	capsule_collision.shape = capsule
 	player.add_child(capsule_collision)
 
+	var player_mesh := MeshInstance3D.new()
+	var player_capsule_mesh := CapsuleMesh.new()
+	player_capsule_mesh.radius = 0.32
+	player_capsule_mesh.height = 1.75
+	player_mesh.mesh = player_capsule_mesh
+	var player_material := StandardMaterial3D.new()
+	player_material.albedo_color = Color(0.18, 0.32, 0.38)
+	player_mesh.material_override = player_material
+	player_mesh.position.y = 0.9
+	player.add_child(player_mesh)
+
 	camera = Camera3D.new()
-	camera.position = Vector3(0.0, 0.55, 0.0)
+	camera.position = Vector3(0.0, 2.65, 5.6)
+	camera.rotation.x = deg_to_rad(-18.0)
 	camera.current = true
 	player.add_child(camera)
 
 	interaction_ray = RayCast3D.new()
-	interaction_ray.target_position = Vector3(0.0, 0.0, -3.2)
+	interaction_ray.target_position = Vector3(0.0, 0.0, -8.0)
 	interaction_ray.enabled = true
 	camera.add_child(interaction_ray)
 
@@ -191,8 +203,8 @@ func _build_interface() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		player.rotate_y(-event.relative.x * 0.0025)
-		camera.rotate_x(-event.relative.y * 0.0025)
-		camera.rotation.x = clampf(camera.rotation.x, deg_to_rad(-75.0), deg_to_rad(75.0))
+		camera.rotate_x(-event.relative.y * 0.0020)
+		camera.rotation.x = clampf(camera.rotation.x, deg_to_rad(-55.0), deg_to_rad(-5.0))
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E:
 			_dismantle_target()
