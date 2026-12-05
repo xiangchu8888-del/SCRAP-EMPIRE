@@ -300,7 +300,6 @@ func _sell_all_salvage() -> void:
 		return
 	cash += earned
 	inventory.clear()
-	removed_modules.clear()
 	status_label.text = "SALE COMPLETE!\nSold sorted materials for $%d. Cash balance: $%d" % [earned, cash]
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.62))
 	_refresh_interface()
