@@ -92,6 +92,9 @@ func _build_environment() -> void:
 	_add_pallet_stack(Vector3(4.7, 0.0, 3.7))
 	_add_fence_details()
 	_add_yard_sign(Vector3(0.0, 2.0, -6.48))
+	_add_sorting_station(Vector3(-4.7, 0.0, 3.55))
+	_add_workbench(Vector3(4.85, 0.0, 0.15))
+	_add_tire_stack(Vector3(-5.0, 0.0, 1.0))
 	_add_visual_box(Vector3(0.0, 0.48, -6.78), Vector3(3.4, 0.95, 0.10), Color(0.19, 0.28, 0.26))
 	_add_visual_box(Vector3(0.0, 0.98, -6.70), Vector3(2.9, 0.08, 0.06), Color(0.88, 0.67, 0.22))
 	var sunlight := DirectionalLight3D.new()
@@ -181,6 +184,54 @@ func _add_yard_sign(sign_position: Vector3) -> void:
 	sign.modulate = Color(1.0, 0.82, 0.48)
 	sign.outline_size = 8
 	add_child(sign)
+
+
+func _add_sorting_station(base: Vector3) -> void:
+	var bin_colors := [Color(0.28, 0.42, 0.48), Color(0.66, 0.43, 0.20), Color(0.30, 0.48, 0.34)]
+	var bin_labels := ["钢材", "有色金属", "待检零件"]
+	for i in range(3):
+		var x := base.x + float(i) * 0.92
+		_add_visual_box(Vector3(x, 0.48, base.z), Vector3(0.78, 0.92, 0.72), bin_colors[i])
+		_add_visual_box(Vector3(x, 0.96, base.z), Vector3(0.82, 0.08, 0.76), bin_colors[i].darkened(0.22))
+		_add_visual_box(Vector3(x, 0.52, base.z + 0.38), Vector3(0.48, 0.24, 0.035), Color(0.13, 0.18, 0.18))
+		var label := Label3D.new()
+		if chinese_font != null:
+			label.font = chinese_font
+		label.text = bin_labels[i]
+		label.position = Vector3(x, 1.18, base.z + 0.42)
+		label.font_size = 22
+		label.modulate = Color(1.0, 0.88, 0.62)
+		add_child(label)
+	_add_visual_box(base + Vector3(0.92, 0.06, 0.0), Vector3(2.95, 0.12, 0.92), Color(0.22, 0.25, 0.24))
+
+func _add_workbench(base: Vector3) -> void:
+	_add_visual_box(base + Vector3(0.0, 0.82, 0.0), Vector3(1.9, 0.14, 0.88), Color(0.42, 0.31, 0.20))
+	for x in [-0.78, 0.78]:
+		for z in [-0.30, 0.30]:
+			_add_visual_box(base + Vector3(x, 0.40, z), Vector3(0.10, 0.78, 0.10), Color(0.20, 0.24, 0.24))
+	_add_visual_box(base + Vector3(0.0, 0.96, -0.50), Vector3(1.95, 0.12, 0.10), Color(0.24, 0.29, 0.29))
+	_add_visual_box(base + Vector3(-0.46, 0.94, 0.0), Vector3(0.42, 0.07, 0.26), Color(0.72, 0.43, 0.16))
+	_add_visual_box(base + Vector3(0.18, 0.96, 0.02), Vector3(0.34, 0.08, 0.22), Color(0.52, 0.58, 0.58))
+	_add_visual_box(base + Vector3(0.64, 1.16, -0.48), Vector3(0.08, 0.42, 0.08), Color(0.30, 0.34, 0.34))
+	_add_visual_box(base + Vector3(0.64, 1.38, -0.48), Vector3(0.46, 0.07, 0.08), Color(0.30, 0.34, 0.34))
+
+func _add_tire_stack(base: Vector3) -> void:
+	for i in range(3):
+		var tire := MeshInstance3D.new()
+		var mesh := TorusMesh.new()
+		mesh.inner_radius = 0.24
+		mesh.outer_radius = 0.43
+		mesh.rings = 12
+		mesh.ring_segments = 10
+		tire.mesh = mesh
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.10, 0.12, 0.13)
+		material.roughness = 0.96
+		tire.material_override = material
+		tire.position = base + Vector3(0.0, 0.43 + float(i) * 0.28, 0.0)
+		tire.rotation_degrees.x = 90.0
+		add_child(tire)
+	_add_visual_box(base + Vector3(0.0, 0.08, 0.0), Vector3(1.05, 0.16, 0.95), Color(0.38, 0.28, 0.19))
 
 func _add_yard_lamp(base: Vector3) -> void:
 	_add_visual_box(base + Vector3(0.0, 1.75, 0.0), Vector3(0.10, 3.5, 0.10), Color(0.20, 0.24, 0.24))
@@ -362,8 +413,28 @@ func _build_player_visual() -> void:
 	helmet_brim.material_override = brim_material
 	helmet_brim.position = Vector3(0.0, 1.68, 0.0)
 	body_root.add_child(helmet_brim)
+	# Workwear upgrades: reflective safety bands, stitched panels, gloves, boots and tool gear.
+	_add_character_box(body_root, Vector3(0.0, 1.12, 0.285), Vector3(0.48, 0.075, 0.035), Color(0.94, 0.72, 0.18))
+	_add_character_box(body_root, Vector3(0.0, 0.88, 0.285), Vector3(0.48, 0.065, 0.035), Color(0.94, 0.72, 0.18))
+	_add_character_box(body_root, Vector3(-0.19, 1.22, 0.245), Vector3(0.055, 0.25, 0.025), Color(0.86, 0.89, 0.78))
+	_add_character_box(body_root, Vector3(0.19, 1.22, 0.245), Vector3(0.055, 0.25, 0.025), Color(0.86, 0.89, 0.78))
+	_add_character_box(body_root, Vector3(0.0, 1.02, 0.30), Vector3(0.12, 0.22, 0.035), Color(0.12, 0.20, 0.24))
 	_add_character_box(body_root, Vector3(-0.22, 0.92, 0.18), Vector3(0.16, 0.22, 0.12), Color(0.12, 0.18, 0.20))
 	_add_character_box(body_root, Vector3(0.22, 0.92, 0.18), Vector3(0.16, 0.22, 0.12), Color(0.12, 0.18, 0.20))
+	_add_character_box(body_root, Vector3(-0.22, 0.88, 0.245), Vector3(0.12, 0.14, 0.035), Color(0.64, 0.39, 0.18))
+	_add_character_box(body_root, Vector3(0.22, 0.88, 0.245), Vector3(0.12, 0.14, 0.035), Color(0.64, 0.39, 0.18))
+	_add_character_box(body_root, Vector3(-0.34, 0.76, 0.0), Vector3(0.20, 0.16, 0.22), Color(0.18, 0.22, 0.22))
+	_add_character_box(body_root, Vector3(0.34, 0.76, 0.0), Vector3(0.20, 0.16, 0.22), Color(0.18, 0.22, 0.22))
+	_add_character_box(body_root, Vector3(-0.13, 0.12, 0.07), Vector3(0.25, 0.22, 0.38), Color(0.10, 0.13, 0.15))
+	_add_character_box(body_root, Vector3(0.13, 0.12, 0.07), Vector3(0.25, 0.22, 0.38), Color(0.10, 0.13, 0.15))
+	_add_character_box(body_root, Vector3(-0.13, 0.22, 0.255), Vector3(0.24, 0.055, 0.035), Color(0.42, 0.48, 0.48))
+	_add_character_box(body_root, Vector3(0.13, 0.22, 0.255), Vector3(0.24, 0.055, 0.035), Color(0.42, 0.48, 0.48))
+	_add_character_sphere(body_root, "左手防护手套", Vector3(-0.36, 0.72, 0.0), 0.105, Color(0.72, 0.48, 0.20))
+	_add_character_sphere(body_root, "右手防护手套", Vector3(0.36, 0.72, 0.0), 0.105, Color(0.72, 0.48, 0.20))
+	_add_character_box(body_root, Vector3(0.0, 1.88, 0.02), Vector3(0.12, 0.08, 0.10), Color(0.96, 0.78, 0.28))
+	_add_character_box(body_root, Vector3(0.0, 1.68, 0.18), Vector3(0.035, 0.16, 0.025), Color(0.28, 0.30, 0.28))
+	_add_character_sphere(body_root, "左眼", Vector3(-0.07, 1.64, 0.17), 0.022, Color(0.12, 0.13, 0.13))
+	_add_character_sphere(body_root, "右眼", Vector3(0.07, 1.64, 0.17), 0.022, Color(0.12, 0.13, 0.13))
 
 
 func _add_character_capsule(parent: Node3D, part_name: String, part_position: Vector3, radius: float, height: float, tint: Color, rotation_degrees: Vector3 = Vector3.ZERO) -> void:
