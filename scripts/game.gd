@@ -179,16 +179,19 @@ func _build_player() -> void:
 
 func _build_interface() -> void:
 	var layer := CanvasLayer.new()
+	add_child(layer)
+	var ui_root := Control.new()
+	ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if chinese_font != null:
 		var ui_theme := Theme.new()
 		ui_theme.default_font = chinese_font
-		layer.theme = ui_theme
-	add_child(layer)
+		ui_root.theme = ui_theme
+	layer.add_child(ui_root)
 
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18.0, 18.0)
 	panel.custom_minimum_size = Vector2(320.0, 0.0)
-	layer.add_child(panel)
+	ui_root.add_child(panel)
 
 	var layout := VBoxContainer.new()
 	panel.add_child(layout)
@@ -234,7 +237,7 @@ func _build_interface() -> void:
 
 	var movement_panel := VBoxContainer.new()
 	movement_panel.position = Vector2(18.0, 520.0)
-	layer.add_child(movement_panel)
+	ui_root.add_child(movement_panel)
 	var forward_button := Button.new()
 	forward_button.text = "▲  前进"
 	forward_button.custom_minimum_size = Vector2(150.0, 42.0)
@@ -273,7 +276,7 @@ func _build_interface() -> void:
 	prompt_label.offset_bottom = 30.0
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_label.add_theme_font_size_override("font_size", 21)
-	layer.add_child(prompt_label)
+	ui_root.add_child(prompt_label)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
