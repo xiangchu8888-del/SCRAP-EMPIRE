@@ -109,7 +109,7 @@ func _build_generator() -> void:
 		material.metallic = 0.32
 		mesh_instance.material_override = material
 		module_body.add_child(mesh_instance)
-		_add_module_details(module_body, str(module_data["id"]), module_data["size"] as Vector3)
+		_add_module_details(module_body, str(module_data["id"]), module_data["size"])
 
 		var collision := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
