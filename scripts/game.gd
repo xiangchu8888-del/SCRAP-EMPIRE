@@ -510,7 +510,7 @@ func _build_interface() -> void:
 func _input(event: InputEvent) -> void:
 	# Handle camera input before UI controls so web builds do not lose drag events.
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.button_index == MOUSE_BUTTON_MIDDLE:
 			camera_dragging = event.pressed
 			get_viewport().set_input_as_handled()
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -586,11 +586,11 @@ func _physics_process(delta: float) -> void:
 			target_module = collider as StaticBody3D
 
 	if is_instance_valid(target_module):
-		prompt_label.text = "当前目标：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  按住右键拖动旋转 / 触屏拖动旋转 / 滚轮缩放 / 点击检测或拆解"
+		prompt_label.text = "当前目标：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  按住鼠标中键拖动旋转 / 触屏拖动旋转 / 滚轮缩放 / 点击检测或拆解"
 		dismantle_button.disabled = false
 		inspect_button.disabled = inspected_modules.has(str(target_module.get_meta("module_id")))
 	else:
-		prompt_label.text = "按住右键拖动：旋转视角 | 触屏拖动：旋转视角 | 滚轮：缩放镜头 | 点击方向键移动 | 切换下一个部件"
+		prompt_label.text = "按住鼠标中键拖动：旋转视角 | 触屏拖动：旋转视角 | 滚轮：缩放镜头 | 点击方向键移动 | 切换下一个部件"
 		dismantle_button.disabled = true
 		inspect_button.disabled = true
 
