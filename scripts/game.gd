@@ -39,7 +39,7 @@ func _ready() -> void:
 	_load_game()
 	_build_interface()
 	_refresh_interface()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -257,7 +257,7 @@ func _build_interface() -> void:
 	layer.add_child(prompt_label)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		player.rotate_y(-event.relative.x * 0.0025)
 		camera.rotate_x(-event.relative.y * 0.0020)
 		camera.rotation.x = clampf(camera.rotation.x, deg_to_rad(-55.0), deg_to_rad(-5.0))
@@ -266,8 +266,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_dismantle_target()
 		elif event.keycode == KEY_ESCAPE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Vector2.ZERO
@@ -317,7 +315,7 @@ func _physics_process(delta: float) -> void:
 		prompt_label.text = "Target: " + str(target_module.get_meta("module_label")) + "  |  Click DISMANTLE TARGET or press E"
 		dismantle_button.disabled = false
 	else:
-		prompt_label.text = "Use on-screen controls and NEXT PART to play without a keyboard"
+		prompt_label.text = "Right-drag to look | On-screen controls to move | NEXT PART to select"
 		dismantle_button.disabled = true
 
 func _dismantle_target() -> void:
