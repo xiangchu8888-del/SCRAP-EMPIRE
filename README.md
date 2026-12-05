@@ -22,10 +22,8 @@ Open this folder in Godot and press F5.
 - WASD: move (optional)
 - On-screen directional buttons: move without a keyboard
 - NEXT PART: cycle through removable generator modules
-- Mouse: orbit the third-person camera
+- Hold right mouse button and drag: orbit the third-person camera
 - E: dismantle the targeted module
-- Esc: release mouse so you can click the on-screen buttons
-- Left click: capture mouse again
 - **DISMANTLE TARGET**: clickable dismantle action
 - **SELL ALL SALVAGE**: sell recovered materials
 
