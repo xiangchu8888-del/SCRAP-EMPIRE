@@ -7,6 +7,7 @@
 - [x] Dismantle four modules into material inventory
 - [x] Sell salvage for cash
 - [ ] Verify in Godot editor and fix runtime issues
+- [x] Add pre-dismantling inspection and hidden material bonus
 - [ ] Add interaction highlight and better feedback
 - [ ] Add save/load
 
