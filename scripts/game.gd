@@ -35,6 +35,7 @@ var move_right := false
 var manual_target_id := ""
 var chinese_font: Font
 var camera_zoom := 6.8
+var camera_dragging := false
 var camera_target_height := 1.9
 
 func _ready() -> void:
@@ -446,22 +447,34 @@ func _build_interface() -> void:
 	prompt_label.add_theme_font_size_override("font_size", 21)
 	ui_root.add_child(prompt_label)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-		player.rotate_y(-event.relative.x * 0.0025)
-		camera.rotation.x = clampf(camera.rotation.x - event.relative.y * 0.0020, deg_to_rad(-55.0), deg_to_rad(-8.0))
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+func _input(event: InputEvent) -> void:
+	# Handle camera input before UI controls so web builds do not lose drag events.
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			camera_dragging = event.pressed
+			get_viewport().set_input_as_handled()
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			camera_zoom = maxf(4.0, camera_zoom - 0.55)
 			camera.position.z = camera_zoom
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			camera_zoom = minf(10.0, camera_zoom + 0.55)
 			camera.position.z = camera_zoom
-	if event is InputEventKey and event.pressed and not event.echo:
+	elif event is InputEventMouseMotion and camera_dragging:
+		_rotate_camera(event.relative)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		# Touchscreen: drag anywhere on the 3D view to orbit the camera.
+		_rotate_camera(event.relative)
+	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E:
 			_dismantle_target()
 		elif event.keycode == KEY_ESCAPE:
+			camera_dragging = false
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _rotate_camera(relative_motion: Vector2) -> void:
+	player.rotate_y(-relative_motion.x * 0.0032)
+	camera.rotation.x = clampf(camera.rotation.x - relative_motion.y * 0.0025, deg_to_rad(-58.0), deg_to_rad(-7.0))
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Vector2.ZERO
@@ -513,11 +526,11 @@ func _physics_process(delta: float) -> void:
 			target_module = collider as StaticBody3D
 
 	if is_instance_valid(target_module):
-		prompt_label.text = "当前目标：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  右键旋转视角 / 滚轮缩放 / 点击检测或拆解"
+		prompt_label.text = "当前目标：" + _display_module(str(target_module.get_meta("module_label"))) + "  |  按住右键拖动旋转 / 触屏拖动旋转 / 滚轮缩放 / 点击检测或拆解"
 		dismantle_button.disabled = false
 		inspect_button.disabled = inspected_modules.has(str(target_module.get_meta("module_id")))
 	else:
-		prompt_label.text = "右键拖动：旋转视角 | 滚轮：缩放镜头 | 点击方向键移动 | 切换下一个部件"
+		prompt_label.text = "按住右键拖动：旋转视角 | 触屏拖动：旋转视角 | 滚轮：缩放镜头 | 点击方向键移动 | 切换下一个部件"
 		dismantle_button.disabled = true
 		inspect_button.disabled = true
 
