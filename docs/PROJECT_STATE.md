@@ -1,0 +1,174 @@
+# SCRAP EMPIRE — Project Continuity & Current State
+
+> This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
+> Last audited: 2026-12-06
+> Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
+> Current audited code commit: 74fb237e9a908fc2fca6b1da3b92c75b41e4fd83
+
+## 1. Collaboration contract
+
+- The user is the product owner and does not program. The assistant is responsible for carrying out implementation in the GitHub repository, committing changes, checking CI/deployment, reading failure logs and fixing failures.
+- The user can play-test builds and provide product feedback. Do not make the user write code or type confirmation phrases to continue routine work.
+- Continue rolling development while CI is running when appropriate; do not unnecessarily wait before doing unrelated development. Never claim a build is ready until the relevant CI and deployment have passed.
+- Distinguish automated headless validation from actual visual/browser/mouse play-testing. Never claim a GUI play-test unless one was actually performed.
+- Keep the game UI in Simplified Chinese.
+- Preserve established design decisions. Do not re-open settled decisions or replace the core gameplay without an explicit user request.
+- Give concise status reports with commit, CI/deployment status, playable URL and limitations.
+- Repository is **xiangchu8888-del/SCRAP-EMPIRE**. Do not use or modify **xiangchu8888-del/demo**.
+
+## 2. Product vision and commercial direction
+
+- Title: SCRAP EMPIRE / 废品帝国.
+- A single-player 3D scrapyard recycling, mechanical dismantling and business-management simulator for PC, planned for Steam.
+- Commercial direction discussed: overseas independent-game market, paid premium / buy-to-play product. Do not silently change to free-to-play or mobile-first.
+- Player fantasy: start with a small scrapyard, source discarded machines, assess hidden value and mechanical condition, decide whether to sell intact, refurbish or dismantle, recover and trade used parts/materials, reinvest profits, and grow into a professional salvage business.
+- User's capability/workflow: non-programmer; expects the assistant to handle technical implementation and GitHub workflow directly, while the user reviews the playable result and guides creative/product decisions.
+
+## 3. Established core gameplay — preserve as the design baseline
+
+The six linked systems were explicitly established as the game's core innovation foundation:
+
+1. **Mechanical appraisal and hidden value** — machine/module condition, damage and hidden recoverable value are not fully known before inspection.
+2. **Disposition decision** — sell the whole machine, repair/refurbish and resell it, or dismantle it. These options should compete economically.
+3. **Dismantling sequence and component integrity** — dismantling order, tool quality and handling affect efficiency and the condition/value of recovered parts.
+4. **Independent used-part economy** — usable components can be inspected, valued and sold individually rather than being automatically reduced to scrap.
+5. **Material sorting and sale** — unusable parts can be processed into material categories (e.g. steel, copper, aluminium); material categories have different values and should reward sorting.
+6. **Transaction ledger and upgrades** — acquisition costs, sale revenue, processing/operating costs and realized profit are tracked; profits fund tool/equipment upgrades and business growth.
+
+### The intended connected loop
+
+Source/auction/acquire -> inspect/appraise -> choose whole resale OR repair/refurbish OR dismantle -> dismantle in a strategic order -> recover used parts and/or process damaged parts into materials -> sort and sell parts/materials -> calculate realized profit -> upgrade tools/equipment and expand yard -> source more valuable machines.
+
+### Important gameplay relationships
+
+- Appraisal informs the disposition decision.
+- Disposition determines whether the machine remains intact, enters repair, or enters dismantling.
+- Dismantling sequence and tool quality affect component integrity.
+- Component integrity influences second-hand part valuation.
+- Damaged/unusable components can become material recovery inputs.
+- Sorting determines material categories and their sale value.
+- The transaction ledger reveals actual profit after acquisition and processing costs.
+- Upgrades improve future dismantling capability and access to more valuable machinery.
+
+Do not simplify this into a generic loop that omits the decision branches or the links between systems. Do not present all six as fully implemented merely because the design is established.
+
+## 4. MVP scope and boundaries
+
+- First playable vertical slice: one compact scrapyard and one old diesel generator.
+- Demonstrate inspection, module selection, dismantling, recovery, sale and profit feedback.
+- Current generator has four primary removable modules: steel casing, diesel engine block/mixed metal, copper alternator and aluminium radiator.
+- Keep dismantling readable and satisfying; **do not** build screw-by-screw or fully realistic physics simulation.
+- Planned later machine families include electric motors, diesel generator variants, motorcycles, cars, compressors and forklifts.
+- Explicitly out of initial scope: multiplayer, open world, full realistic physics dismantling, aircraft and ship content. Large industrial machines/aircraft/ships only after the core loop is proven.
+- Keep the first playable scope small; expand content only after the core loop and presentation standards are solid.
+
+## 5. Reference games and originality boundary
+
+The user asked to study these three comparable games:
+- Junkyard Simulator
+- Recycling Center Simulator
+- Ship Graveyard Simulator 2
+
+The user explicitly set the boundary: **innovate our gameplay; other aspects can be referenced/adapted**, including art direction, presentation quality, camera, interaction, UI/UX, environment composition and production polish. Do not copy their core gameplay wholesale. A structured competitor review is still an outstanding task; do not claim it has already been completed.
+
+## 6. Visual and interaction decisions already discussed
+
+- 3D scrapyard setting; prototype camera is third-person with orbit/zoom.
+- Existing prototype art pass is bright, stylized low-poly industrial with readable silhouettes, restrained weathering, and distinct material colors. This is a prototype direction, not yet a fully approved final art bible.
+- Chinese UI.
+- Player character, dismantling technician and warehouse manager were explicitly selected for differentiated character design. The prototype has procedural placeholder/stylized representations of the worker, technician and warehouse manager; these are not final production character assets.
+- Existing control experiments: WASD movement, middle-mouse drag camera orbit, wheel zoom, touch drag orbit, on-screen movement buttons, module selection and interaction buttons. Final input/camera design still needs competitor review and user-facing polish.
+- Do not assume final UI, final camera, final art style, character proportions or asset quality are locked unless a later explicit user decision records it.
+
+## 7. Current repository and implementation audit
+
+Latest audited main commit:
+- `74fb237e9a908fc2fca6b1da3b92c75b41e4fd83` — `feat: improve generator mechanics and dismantling feedback`
+- Main game script: `scripts/game.gd` (runtime-built scene; approx. 66 KB at audit)
+- Main scene: `scenes/main.tscn`
+- Godot project: `project.godot`
+
+### Implemented in the current prototype (code audit)
+
+- Procedural scrapyard environment: ground, boundaries/fencing, sorting station props, workbench, containers, barrels, pallets, tire stack, scrap piles, lights and yard signage.
+- Player CharacterBody3D, third-person camera, interaction ray, movement, camera orbit and zoom.
+- Player procedural workwear character with animated limbs, movement/action motion and a held adjustable wrench visual.
+- Two differentiated NPC prototypes: dismantling technician and warehouse manager.
+- Diesel generator with four removable modules and additional visual mechanical details (fuel tank/cap, battery/terminals, starter motor, flywheel/pulley, service label and fasteners).
+- Module targeting/selection and pre-dismantling inspection; inspection reveals health/condition and hidden material bonus.
+- Full dismantling into used parts with component-integrity valuation.
+- Destructive material recovery path for converting selected modules into raw material.
+- Separate sale paths for whole generator (subject to no prior dismantling), used parts and recovered materials.
+- Tool upgrade levels and upgrade cost/part-integrity bonus.
+- Cash, inventory, transaction history and realized-profit ledger; generator acquisition cost is included in profit accounting.
+- Save/load to `user://scrap_empire_save.json`.
+- Dismantling lift/rotation feedback, material recovery shrink/compression feedback and inspection tint feedback.
+- Simplified Chinese UI strings and bundled/downloaded Chinese font in CI pipeline.
+
+### Not yet implemented or not yet proven complete
+
+- Actual auction/market sourcing and acquisition flow (the prototype currently has a fixed generator purchase-cost accounting value; that is not a full auction system).
+- Repair/refurbishment gameplay branch and repaired-machine resale.
+- A complete physical/interactive material sorting workflow; current code has sorting-station props and material inventory/sale, but props alone do not mean the full sorting system exists.
+- Full warehouse/logistics/staff management and distinct functional NPC jobs.
+- Broad machine catalogue and progression/unlock content.
+- Final production-grade models, rigging, animation, VFX, audio and polished UI.
+- Formal Steam packaging, store assets, pricing, localization and release readiness.
+- Full acceptance testing by a human in the Godot editor/browser. CI passing is not equivalent to visual play-testing.
+
+## 8. Recent implementation history (newest first)
+
+- `74fb237` — generator mechanical details and dismantling feedback: additional engine details, held animated wrench, dismantling/recovery animations and inspection visual feedback.
+- `115f806` — acquisition cost included in realized-profit ledger.
+- `fd8e618` — realized operating profit and transaction ledger.
+- `baf2156` — generator appraisal, part integrity, sales and tool upgrades.
+- `0cca266` — distinct technician and warehouse staff characters.
+- `2f43a82` — industrial yard and generator visual polish.
+- `6895687` — worker outfit and safety gear.
+- `718a4f4` — worker walk cycle and dismantling motion.
+- `ce287ad` — worker details and sorting/repair-yard props.
+- `376bb5c` — camera orbit changed to middle mouse.
+- `cb06692` — storage containers, barrels, pallets and fence details.
+- `f425b90` — web camera drag reliability and touch orbit.
+- `72fc1d8` — bright low-poly scrapyard look and worker safety gear.
+- Earlier commits established clickable movement/part selection, free mouse cursor, Chinese localization/font and hidden-value inspection.
+
+## 9. Current CI and deployment state at audit
+
+For commit `74fb237e9a908fc2fca6b1da3b92c75b41e4fd83`:
+- Godot CI run `47547787847`: **success**. Import/parse and brief headless run passed.
+- Web export/deploy run `47547787758`: **success**. Web export, artifact upload and Pages deployment passed.
+- Playable web URL: https://xiangchu8888-del.github.io/SCRAP-EMPIRE/
+- Actions: https://github.com/xiangchu8888-del/SCRAP-EMPIRE/actions
+- This confirms pipeline success, not actual visual/browser play-test.
+
+## 10. Documentation debt discovered
+
+The repository's existing `docs/GAME_DESIGN.md`, `docs/ROADMAP.md`, `docs/ACCEPTANCE.md` and README are stale relative to the code and the six-system design:
+- Existing GDD still describes only the early generator loop and says save/progression are out of scope.
+- Existing roadmap marks inspection and some early features incomplete despite current code implementing more.
+- README still describes a much earlier prototype and English control labels.
+- Acceptance checklist is an early P01 checklist and has not been expanded to cover appraisal, parts, material recovery, profit ledger, upgrades and persistence.
+Future work should reconcile these documents against actual code and approved design decisions rather than treating old docs as the current truth.
+
+## 11. Next work — sequence, not a reset
+
+Do not start by redesigning the six gameplay systems. They are established.
+
+Recommended next phase:
+1. Complete a competitor study of the three named games, focusing on art direction, camera, character/prop presentation, environment, UI, feedback and interaction. Separate observations from our own design decisions.
+2. Establish a visual benchmark package: player/technician/warehouse manager, generator with readable mechanical layers, yard environment and key UI screens. Treat the current low-poly look as a prototype reference pending review.
+3. Lock camera, controls, interaction feedback and UI/UX based on competitor findings and the project's gameplay.
+4. Update GDD/roadmap/acceptance/README so they reflect the approved six-system design and the real implementation status.
+5. Continue implementation in dependency order: acquisition/auction -> disposition decision and repair branch -> richer dismantling/integrity -> part/material processing and sorting -> ledger/economy/progression integration -> content expansion.
+6. Keep the user involved through playable milestones and concrete feedback, not by asking them to restate project history.
+
+## 12. Continuity rules for future assistant sessions
+
+Before every substantial answer or development task:
+- Read this file and the latest relevant project docs/code.
+- Check the current main commit and Actions when reporting status.
+- Identify whether a point is (a) an approved design decision, (b) implemented code, (c) a prototype placeholder, or (d) an open proposal.
+- Do not ask the user to reconfirm already established core gameplay.
+- If a new suggestion conflicts with this file, explain the conflict and ask only if a genuine product decision is required.
+- Update this continuity file whenever the user makes a material product decision or a substantial implementation milestone changes project state.
