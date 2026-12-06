@@ -323,3 +323,14 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Fixed `tests/web_visual_smoke.cjs` in commit `7ebb2de884195bbca0480ff9bec236e4dc5356ed`: replaced the external Python HTTP server with a Node built-in HTTP server, including explicit MIME types for HTML/JS/WASM/PCK and same-origin isolation headers. This removes the missing-Python dependency.
 - New validation runs for the fix: Godot CI `47645475040`, Pages build/deploy `47645474933`, GitHub Pages `47645473922`. They were queued when this note was written.
 - Next: inspect the Pages job and browser visual test output. Only if Chromium loads the game, has no page errors/failed critical assets, and the canvas shows non-uniform rendered scene detail may the build be deployed and offered for user testing. If it fails, continue from the actual browser error logs.
+
+
+## 26. Browser visual test passed and Pages deployed
+
+- Latest release commit under test: `f22f91a9840647a5fd5d6884df3d6dca50173973`.
+- Godot CI run `47645496523`: completed successfully.
+- Pages build/deploy run `47645496535`: completed successfully; both `build` and `deploy` jobs succeeded.
+- GitHub Pages workflow run `47645496263`: completed successfully.
+- Inspected the actual job log for the browser visual step. Chromium loaded the exported game at 1440x900; canvas reported 1440x900; sampled color buckets=269; mean RGB channel standard deviation=57.02; pageErrors=[]; critical WASM/PCK request failures=[]. Log explicitly reports: "Browser visual smoke test passed: rendered canvas contains scene detail."
+- This is the first confirmed automated browser render of a non-blank game canvas. The current Pages build has now been deployed. It does not replace the user's own browser/device confirmation, but the test now verifies more than headless Godot startup.
+- User should retry the published page with a hard refresh. If their browser still shows a blank page, capture browser/device details and inspect live-site differences (cache, browser/WebGL compatibility, console/network) rather than assuming the local CI render proves every client environment.
