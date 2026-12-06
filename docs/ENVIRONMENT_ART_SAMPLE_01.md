@@ -101,3 +101,14 @@ This is a supporting shared-prop refinement, not a final environment pass. A/B/C
 ## 2026-12-06 — Authored facade visibility correction
 
 Follow-up code commit `e40cc0076b6538082c2875775ff32ce2473b5e74` removes the generic visible boundary-wall blocks and rear sign backing that competed with the new A/B/C workshop silhouettes. Invisible collision-only boundaries retain the yard limits, and the yard title is moved above the facade. Validate that the player remains contained and the facade remains visible in the browser build.
+
+
+## 2026-12-06 — A/B/C foreground environment extension
+
+The follow-up pass extends each style root into the foreground yard so the three options differ beyond the rear warehouse:
+
+- **A — Industrial:** recessed metal service trench with repeated grate bars and pipe cradles.
+- **B — Modern:** crisp blue process/pedestrian lane markings, white crossing marks and modular raised curbs.
+- **C — Salvage:** fractured reclaimed slab plates and dark tire-rut forms.
+
+These additions are separate geometry under the corresponding A/B/C roots and switch with the existing style selector. They are low-poly prototype assets, not final production models. Common yard fixtures remain shared; the next pass must continue reducing the impression of one shared generic yard while preserving readable functional areas. User review is still pending.
