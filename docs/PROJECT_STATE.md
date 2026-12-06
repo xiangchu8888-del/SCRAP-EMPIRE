@@ -473,3 +473,13 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - The ground collision remains shared and unchanged; these are visual-only meshes so player movement and gameplay boundaries remain stable.
 - Godot CI for the preceding code commit `56a0120` passed (run `47655324874`). Pages run `47655325021` was still exporting at last check; browser verification and artifact upload were not yet confirmed. This new code commit needs fresh CI and Pages validation.
 - Stage 3 remains in progress and awaits user review of the actual A/B/C in-game comparison.
+
+
+## 2026-12-06 — Stage 3 lighting placement correction
+
+- Code commit `6e520923542146a4885ae2f755ca7a1a05209ac3` corrects the three environment lighting rigs:
+  - A pendant suspension cylinders are vertical and terminate below the roof truss; warm diffuser faces now emit visible light.
+  - B linear LED bars are lowered below the roofline and use cool emissive material.
+  - C work-lamp posts now reach from the ground to below the patched shed roofline; amber diffusers are emissive.
+- The preceding `7cab8d3` commit passed Godot CI and the full Pages workflow including browser smoke test and deployment. The new lighting correction still requires its own validation.
+- Stage 3 remains in progress. A/B/C environment kits are low-poly authored prototypes awaiting owner visual review; no final style has been accepted.
