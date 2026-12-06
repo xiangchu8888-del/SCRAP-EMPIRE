@@ -255,7 +255,7 @@ func _add_warehouse_facade() -> void:
 func _add_fence_mesh_panels() -> void:
 	# Fill the formerly open rails with readable industrial mesh and lower impact plates.
 	for side in [-1.0, 1.0]:
-		var x := side * 6.82
+		var x: float = float(side) * 6.82
 		for section in range(6):
 			var z := -5.8 + float(section) * 2.0
 			_add_detail_box(Vector3(x, 0.48, z), Vector3(0.055, 0.78, 1.82), Color(0.25, 0.30, 0.30), 0.62, 0.78)
@@ -650,13 +650,13 @@ func _add_module_details(parent: Node3D, module_id: String, module_size: Vector3
 	match module_id:
 		"cover":
 			for i in range(5):
-				_add_detail_box(parent, Vector3(0.0, -0.28 + i * 0.13, module_size.z * 0.5 + 0.012), Vector3(0.92, 0.035, 0.025), dark)
-			_add_detail_box(parent, Vector3(-0.62, 0.0, module_size.z * 0.5 + 0.02), Vector3(0.08, 0.62, 0.035), steel)
+				_add_module_detail_box(parent, Vector3(0.0, -0.28 + i * 0.13, module_size.z * 0.5 + 0.012), Vector3(0.92, 0.035, 0.025), dark)
+			_add_module_detail_box(parent, Vector3(-0.62, 0.0, module_size.z * 0.5 + 0.02), Vector3(0.08, 0.62, 0.035), steel)
 		"engine":
 			for x in [-0.36, 0.36]:
 				for z in [-0.28, 0.28]:
-					_add_detail_box(parent, Vector3(x, module_size.y * 0.5 + 0.025, z), Vector3(0.10, 0.06, 0.10), steel)
-			_add_detail_box(parent, Vector3(0.0, -module_size.y * 0.5 - 0.04, 0.0), Vector3(0.72, 0.08, 0.56), dark)
+					_add_module_detail_box(parent, Vector3(x, module_size.y * 0.5 + 0.025, z), Vector3(0.10, 0.06, 0.10), steel)
+			_add_module_detail_box(parent, Vector3(0.0, -module_size.y * 0.5 - 0.04, 0.0), Vector3(0.72, 0.08, 0.56), dark)
 		"alternator":
 			var hub := MeshInstance3D.new()
 			var hub_mesh := CylinderMesh.new()
@@ -672,7 +672,7 @@ func _add_module_details(parent: Node3D, module_id: String, module_size: Vector3
 			parent.add_child(hub)
 		"radiator":
 			for i in range(7):
-				_add_detail_box(parent, Vector3(-module_size.x * 0.38 + i * module_size.x * 0.126, 0.0, module_size.z * 0.5 + 0.018), Vector3(0.025, 0.48, 0.035), dark)
+				_add_module_detail_box(parent, Vector3(-module_size.x * 0.38 + i * module_size.x * 0.126, 0.0, module_size.z * 0.5 + 0.018), Vector3(0.025, 0.48, 0.035), dark)
 
 
 func _add_visual_box(box_position: Vector3, box_size: Vector3, box_color: Color) -> void:
