@@ -99,11 +99,6 @@ func _build_environment() -> void:
 	_add_boundary_collision(Vector3(-7.0, 1.0, 0.0), Vector3(0.22, 2.0, 14.0))
 	_add_boundary_collision(Vector3(7.0, 1.0, 0.0), Vector3(0.22, 2.0, 14.0))
 	_add_boundary_collision(Vector3(0.0, 1.0, -6.72), Vector3(14.0, 2.0, 0.22))
-	_add_visual_box(Vector3(0.0, 0.012, 2.65), Vector3(5.6, 0.018, 0.10), Color(0.91, 0.69, 0.20))
-	_add_visual_box(Vector3(0.0, 0.012, 3.05), Vector3(5.6, 0.018, 0.10), Color(0.91, 0.69, 0.20))
-	for x in [-2.55, 2.55]:
-		_add_visual_box(Vector3(x, 0.018, 2.85), Vector3(0.10, 0.025, 0.48), Color(0.91, 0.69, 0.20))
-	_add_visual_box(Vector3(0.0, 0.025, -0.15), Vector3(4.2, 0.035, 3.8), Color(0.35, 0.37, 0.33))
 	# Expand the yard into a readable industrial worksite with storage and sorting zones.
 	_add_yard_sign(Vector3(0.0, 3.55, -5.82))
 	# Stage 3 authored environment assets replace the earlier primitive-heavy art pass.
@@ -2017,6 +2012,7 @@ func _build_environment_style_variants() -> void:
 		_build_style_specific_yard_dressing(style_id, root)
 		_build_style_yard_facilities(style_id, root)
 		_build_style_scrap_clusters(style_id, root)
+		_build_style_ground_language(style_id, root)
 		root.visible = false
 
 
@@ -2096,6 +2092,41 @@ func _build_style_specific_yard_dressing(style_id: String, root: Node3D) -> void
 			rut_left.rotation_degrees.x = 90.0
 			var rut_right := _style_cylinder(root, Vector3(-1.34, 0.035, 1.55), 0.13, 3.0, Color(0.12, 0.13, 0.12), 0.02, 1.0)
 			rut_right.rotation_degrees.x = 90.0
+
+
+func _build_style_ground_language(style_id: String, root: Node3D) -> void:
+	# Replace the old shared yellow/grey floor decals with a ground treatment authored per style.
+	match style_id:
+		"A":
+			# Heavy service apron: steel deck plates, recessed joints and restrained hazard edging.
+			for x in [-1.95, -0.65, 0.65, 1.95]:
+				_style_box(root, Vector3(x, 0.025, 2.82), Vector3(1.22, 0.035, 1.42), Color(0.25, 0.31, 0.32), 0.78, 0.58)
+				for z in [2.18, 3.46]:
+					_style_box(root, Vector3(x, 0.046, z), Vector3(1.12, 0.012, 0.025), Color(0.48, 0.52, 0.49), 0.82, 0.42)
+			for x in [-2.62, 2.62]:
+				for z in [2.25, 3.35]:
+					_style_cylinder(root, Vector3(x, 0.055, z), 0.045, 0.018, Color(0.78, 0.61, 0.27), 0.72, 0.48)
+			for i in range(12):
+				var stripe := _style_box(root, Vector3(-2.72 + float(i) * 0.49, 0.052, 3.62), Vector3(0.25, 0.012, 0.12), Color(0.88, 0.64, 0.18), 0.28, 0.62)
+				stripe.rotation_degrees.y = -24.0
+		"B":
+			# Bright process apron: clear blue aisle, white pedestrian crossing and clean zone borders.
+			_style_box(root, Vector3(0.0, 0.022, 2.82), Vector3(5.35, 0.018, 1.48), Color(0.72, 0.79, 0.79), 0.08, 0.82)
+			for x in [-2.48, 2.48]:
+				_style_box(root, Vector3(x, 0.040, 2.82), Vector3(0.045, 0.018, 1.42), Color(0.08, 0.39, 0.67), 0.12, 0.58)
+			for i in range(9):
+				_style_box(root, Vector3(-1.92 + float(i) * 0.48, 0.043, 3.38), Vector3(0.27, 0.018, 0.16), Color(0.94, 0.96, 0.92), 0.04, 0.68)
+			_style_box(root, Vector3(0.0, 0.042, 2.25), Vector3(5.0, 0.018, 0.035), Color(0.08, 0.39, 0.67), 0.12, 0.58)
+		"C":
+			# Worn salvage apron: mismatched reclaimed plates, dark oil marks and timber runners.
+			for i in range(5):
+				var plate := _style_box(root, Vector3(-2.1 + float(i) * 1.02, 0.028, 2.78 + float(i % 2) * 0.18), Vector3(0.90, 0.045, 1.20), [Color(0.27, 0.29, 0.27), Color(0.36, 0.29, 0.23), Color(0.31, 0.34, 0.32)][i % 3], 0.38, 0.92)
+				plate.rotation_degrees.y = float(i * 7 - 12)
+			for x in [-2.8, -0.25, 2.25]:
+				var stain := _style_cylinder(root, Vector3(x, 0.018, 2.52), 0.34, 0.012, Color(0.12, 0.13, 0.11), 0.0, 1.0)
+				stain.scale = Vector3(1.7, 1.0, 0.58)
+			for z in [2.15, 3.50]:
+				_style_box(root, Vector3(0.0, 0.065, z), Vector3(4.8, 0.09, 0.12), Color(0.34, 0.24, 0.16), 0.12, 0.94)
 
 
 func _build_style_yard_facilities(style_id: String, root: Node3D) -> void:
