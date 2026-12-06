@@ -2,9 +2,9 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: pending camera/UI UX specification commit
+> Latest documentation commit: 5b017a3b7891ae3e91b94a401c6066f49c0d8e39
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
-> Current audited code commit: 74fb237e9a908fc2fca6b1da3b92c75b41e4fd83
+> Current audited code commit: 4ab0d14f03f1f09acf94dce65400b00838a83cd6
 
 ## 1. Collaboration contract
 
@@ -216,3 +216,14 @@ Status mapping:
 - Identified fixed-position HUD / movement controls, stacked economy and action controls, and touch-drag/UI interaction boundaries as UX risks.
 - Added `docs/CAMERA_UI_UX_01.md` as a version 0.1 implementation specification. It preserves the third-person baseline and six gameplay systems; it is not a claim that the proposed UX has been implemented or visually accepted.
 - Next implementation step: responsive UI foundations and input-priority safeguards, followed by camera tuning and contextual panels. Keep the user-facing web build and CI status accurate; do not claim GUI testing without performing it.
+
+
+## 17. Latest implementation — responsive prototype HUD foundation
+
+- Code commit: `4ab0d14f03f1f09acf94dce65400b00838a83cd6` (`feat: improve responsive prototype HUD layout`).
+- Replaced the HUD's unbounded fixed-height vertical stack with a viewport-sized panel containing a vertical ScrollContainer; the panel height is capped relative to the viewport and has a desktop maximum.
+- Anchored movement controls to the lower-left viewport edge instead of a fixed absolute y coordinate.
+- Anchored the contextual prompt to the lower center with width constrained relative to viewport width.
+- Added a touch-drag guard so a touch gesture over a hovered UI control does not orbit the world camera.
+- This is a foundational layout improvement, not a completed UI redesign. It has not been visually verified at multiple resolutions or on a touch device.
+- Initial workflow lookup immediately after the code push returned no associated runs yet; check again before reporting final CI/deployment status.
