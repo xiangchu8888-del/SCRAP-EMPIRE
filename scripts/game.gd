@@ -104,9 +104,6 @@ func _build_environment() -> void:
 	for x in [-2.55, 2.55]:
 		_add_visual_box(Vector3(x, 0.018, 2.85), Vector3(0.10, 0.025, 0.48), Color(0.91, 0.69, 0.20))
 	_add_visual_box(Vector3(0.0, 0.025, -0.15), Vector3(4.2, 0.035, 3.8), Color(0.35, 0.37, 0.33))
-	_add_scrap_pile(Vector3(-4.2, 0.0, -1.7), 1.0)
-	_add_scrap_pile(Vector3(4.4, 0.0, -2.0), 0.85)
-	_add_scrap_pile(Vector3(-4.4, 0.0, 3.2), 0.72)
 	# Expand the yard into a readable industrial worksite with storage and sorting zones.
 	_add_yard_sign(Vector3(0.0, 3.55, -5.82))
 	# Stage 3 authored environment assets replace the earlier primitive-heavy art pass.
@@ -2019,6 +2016,7 @@ func _build_environment_style_variants() -> void:
 		root.add_child(model)
 		_build_style_specific_yard_dressing(style_id, root)
 		_build_style_yard_facilities(style_id, root)
+		_build_style_scrap_clusters(style_id, root)
 		root.visible = false
 
 
@@ -2200,6 +2198,34 @@ func _build_style_yard_facilities(style_id: String, root: Node3D) -> void:
 			for x in [-6.1, 6.1]:
 				var pole := _style_cylinder(root, Vector3(x, 1.55, -5.15), 0.06, 3.1, Color(0.29, 0.25, 0.20), 0.28, 0.94)
 				pole.rotation_degrees.z = -4.0 if x < 0.0 else 5.0
+
+
+func _build_style_scrap_clusters(style_id: String, root: Node3D) -> void:
+	# Three styles communicate different salvage handling: ordered stock, clean sorting, or chaotic reclaim.
+	match style_id:
+		"A":
+			# Heavy, straight-cut steel offcuts arranged in a controlled stack.
+			for i in range(5):
+				var beam := _style_box(root, Vector3(-0.78 + float(i % 2) * 0.08, 0.18 + float(i) * 0.16, 3.72 + float(i % 2) * 0.18), Vector3(1.38, 0.12, 0.16), Color(0.31 + float(i % 2) * 0.08, 0.37, 0.38), 0.82, 0.52)
+				beam.rotation_degrees.y = float(i % 2) * 2.0
+			for x in [-1.38, 0.02]:
+				_style_cylinder(root, Vector3(x, 0.24, 3.92), 0.18, 0.46, Color(0.48, 0.52, 0.50), 0.86, 0.42)
+		"B":
+			# Sorted and separated material bundles on a clean receiving pallet.
+			_style_box(root, Vector3(-0.05, 0.10, 3.78), Vector3(2.10, 0.16, 0.92), Color(0.78, 0.83, 0.82), 0.22, 0.34)
+			for i in range(4):
+				var bundle := _style_box(root, Vector3(-0.76 + float(i) * 0.48, 0.34, 3.76), Vector3(0.36, 0.30, 0.70), [Color(0.12, 0.42, 0.68), Color(0.12, 0.58, 0.46), Color(0.82, 0.59, 0.14), Color(0.55, 0.60, 0.62)][i], 0.22, 0.44)
+				bundle.rotation_degrees.y = float(i % 2) * 4.0
+			for z in [3.40, 4.14]:
+				_style_box(root, Vector3(-0.05, 0.24, z), Vector3(2.18, 0.035, 0.035), Color(0.90, 0.93, 0.90), 0.18, 0.30)
+		"C":
+			# Irregular crushed sheet, bent pipe and mixed reclaimed fragments.
+			for i in range(7):
+				var shard := _style_box(root, Vector3(-0.65 + float(i % 3) * 0.43, 0.20 + float(i % 2) * 0.13, 3.56 + float(i / 3) * 0.34), Vector3(0.70, 0.16, 0.36), [Color(0.37, 0.29, 0.22), Color(0.28, 0.33, 0.31), Color(0.49, 0.31, 0.20)][i % 3], 0.12, 0.94)
+				shard.rotation_degrees = Vector3(float(i * 9), float(i * 23), float(i * 13 - 28))
+			for i in range(3):
+				var pipe := _style_cylinder(root, Vector3(-0.80 + float(i) * 0.72, 0.36, 4.10), 0.085, 1.20, Color(0.39, 0.30, 0.22), 0.18, 0.92)
+				pipe.rotation_degrees = Vector3(90.0, float(i * 17), float(i * 8 - 12))
 
 
 func _style_box(parent: Node3D, box_position: Vector3, box_size: Vector3, tint: Color, metallic: float, roughness: float) -> MeshInstance3D:
