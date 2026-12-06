@@ -449,3 +449,15 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - These layouts are low-poly authored prototype geometry. They are materially different in silhouette, arrangement and construction language, but remain subject to visual inspection and iteration; no user acceptance is implied.
 - Previous CI on commit `f1c3bfa`: Godot CI passed; Pages build was still running at last check (script import and startup smoke test passed; export/browser validation not yet complete).
 - New code commit `d11ed1b` requires its own Godot CI and Pages/browser validation. Stage 3 remains in progress; user review of the actual in-game A/B/C comparison is required before moving to character, supporting object or UI art selection.
+
+
+## 36. Stage 3 — style-specific salvage piles
+
+- Code commit: `56a0120b64eb9ca5627c35d0087c19fe244ee86c`.
+- Removed the three generic shared scrap-pile calls from the base yard. Each A/B/C style root now creates its own salvage cluster in the foreground:
+  - A: straight-cut steel offcuts stacked in an orderly heavy-stock arrangement.
+  - B: cleanly separated color-coded material bundles on a receiving pallet.
+  - C: irregular crushed sheet fragments and bent reclaimed pipe.
+- This changes object silhouette, grouping and material handling language rather than recoloring the same pile. Existing six-function gameplay loop and machine interaction areas are unchanged.
+- The preceding code commit `d11ed1b` passed Godot CI (run `47655155546`). Its Pages workflow was cancelled by a newer push after import/startup and export-template installation; browser validation and artifact upload did not complete. The new commit requires fresh Godot and Pages checks.
+- Stage 3 remains unaccepted pending user review of actual in-game A/B/C presentation.
