@@ -525,3 +525,11 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 
 
 - CI correction: the npm registry does not publish the guessed `meshoptimizer@1.4.0` version. The preprocessing dependency is now installed from the current published `meshoptimizer` release rather than using that invalid version pin. The glTF Transform packages remain pinned to 4.2.1.
+
+
+## 2026-12-06 — faster validation and in-game environment review capture
+
+- The containerized Godot 4.4.1 jobs repeatedly spent time initializing the 2.46 GB image. Both workflows now install the official Godot 4.4.1 Linux binary directly on the GitHub-hosted Ubuntu runner, keeping the same engine version and headless validation commands while avoiding the large container pull.
+- The Pages browser smoke test now captures three screenshots by selecting the in-game A/B/C art buttons and publishes a small comparison gallery at `/visual-review/` alongside the playable build. This is intended to make the real game camera and style differences directly inspectable.
+- The screenshot coordinate automation itself must be verified in the browser run; do not assume the clicks or visual comparison passed until the workflow reports success and the resulting images have been checked.
+- Stage 3 remains in progress and unaccepted.

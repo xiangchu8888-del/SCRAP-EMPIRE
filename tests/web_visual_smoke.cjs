@@ -76,6 +76,34 @@ const path = require("path");
     if (!canvasBounds || canvasBounds.width < 1 || canvasBounds.height < 1) {
       throw new Error("Game canvas has no visible browser bounds");
     }
+
+    // Capture the actual in-game A/B/C selector states for owner review.
+    // Coordinates are relative to the 1280x720 Godot viewport and scaled to
+    // the canvas bounds, so this works at the browser smoke-test resolution.
+    const reviewDir = path.join(root, "visual-review");
+    fs.mkdirSync(reviewDir, { recursive: true });
+    const styleButtons = [
+      { id: "a", x: 82, y: 100 },
+      { id: "b", x: 188, y: 100 },
+      { id: "c", x: 294, y: 100 }
+    ];
+    for (const style of styleButtons) {
+      await page.mouse.click(
+        canvasBounds.x + canvasBounds.width * (style.x / 1280),
+        canvasBounds.y + canvasBounds.height * (style.y / 720)
+      );
+      await page.waitForTimeout(1400);
+      await page.screenshot({ path: path.join(reviewDir, `style-${style.id}.png`) });
+    }
+    fs.writeFileSync(path.join(reviewDir, "index.html"), `<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCRAP EMPIRE — A/B/C Environment Review</title>
+<style>body{margin:0;padding:24px;background:#171b1d;color:#eee;font:16px system-ui}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}figure{margin:0}img{display:block;width:100%;height:auto;border:1px solid #566;box-shadow:0 8px 24px #0008}figcaption{padding:10px 2px;font-weight:600}</style>
+<h1>SCRAP EMPIRE — 环境风格对比</h1><main>
+<figure><img src="style-a.png"><figcaption>A · 真实工业风</figcaption></figure>
+<figure><img src="style-b.png"><figcaption>B · 明亮现代风</figcaption></figure>
+<figure><img src="style-c.png"><figcaption>C · 废旧粗犷风</figcaption></figure>
+</main></html>`);
     // A WebGL canvas is continuously repainted, so locator.screenshot() may
     // wait forever for visual stability. Capture the viewport directly and
     // crop the canvas region; page.screenshot() does not require a stable node.
