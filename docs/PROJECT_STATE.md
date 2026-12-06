@@ -513,3 +513,12 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 
 - First GLB integration CI exposed that the `barichello/godot-ci:4.4.1` container has `wget` but not `curl`. The asset fetch script now uses the already available `wget` command with retries.
 - No gameplay or art direction changed in this repair. The failed runs stopped before model download/import; rerun both pipelines before judging GLB import or visual composition.
+
+
+## 2026-12-06 — GLB compatibility conversion for Godot 4.4.1
+
+- The first pinned-asset CI run confirmed that all three source downloads succeeded, but Godot 4.4.1 rejected the source files' required `EXT_meshopt_compression` and `KHR_mesh_quantization` extensions. The earlier wget repair fixed transport only; it did not complete model integration.
+- Added a Node.js 20 preprocessing step using glTF Transform. It decodes Meshopt geometry, dequantizes vertex attributes, removes the Meshopt extension marker after decoding, and writes Godot-compatible GLB files before Godot import.
+- Both Godot CI and Pages now set up Node.js before fetching/converting the three pinned CC0 models. The conversion fails closed if any unconverted required glTF extension remains.
+- This is an import-compatibility fix, not a visual acceptance claim. Next verify the three models import without errors, run the actual browser build, and inspect the three in-game environment variants.
+- Stage 3 remains in progress and unaccepted.

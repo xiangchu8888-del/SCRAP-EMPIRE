@@ -22,7 +22,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Fetch pinned CC0 environment assets
+      - name: Set up Node.js for asset conversion and browser validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch and convert pinned CC0 environment assets
         run: bash scripts/fetch_art_assets.sh
       - name: Download Simplified Chinese font
         run: |
@@ -32,17 +36,17 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Import and validate project scripts
         run: |
-          output="$(godot --headless --editor --path . --quit 2>&1)" || { printf '%s\n' "$output"; exit 1; }
-          printf '%s\n' "$output"
-          if printf '%s\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:'; then
+          output="$(godot --headless --editor --path . --quit 2>&1)" || { printf '%s\\n' "$output"; exit 1; }
+          printf '%s\\n' "$output"
+          if printf '%s\\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:'; then
             echo "Godot reported script or project errors; refusing to publish a broken build."
             exit 1
           fi
       - name: Smoke test game startup
         run: |
-          output="$(godot --headless --path . --quit-after 3 2>&1)" || { printf '%s\n' "$output"; exit 1; }
-          printf '%s\n' "$output"
-          if printf '%s\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:'; then
+          output="$(godot --headless --path . --quit-after 3 2>&1)" || { printf '%s\\n' "$output"; exit 1; }
+          printf '%s\\n' "$output"
+          if printf '%s\\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:'; then
             echo "Godot runtime reported errors; refusing to publish a broken build."
             exit 1
           fi
@@ -58,10 +62,6 @@ jobs:
           mkdir -p build
           godot --headless --path . --export-release "Web" build/index.html
           touch build/.nojekyll
-      - name: Set up Node.js for browser validation
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
       - name: Install browser test dependencies
         run: |
           npm install --no-save playwright sharp

@@ -14,7 +14,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Fetch pinned CC0 environment assets
+      - name: Set up Node.js for glTF compatibility conversion
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch and convert pinned CC0 environment assets
         run: bash scripts/fetch_art_assets.sh
       - name: Download Simplified Chinese font
         run: |
@@ -22,17 +26,17 @@ jobs:
           wget -q "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf" -O assets/fonts/NotoSansCJKsc-Regular.otf
       - name: Import and parse project
         run: |
-          output="$(godot --headless --editor --path . --quit 2>&1)" || { printf '%s\n' "$output"; exit 1; }
-          printf '%s\n' "$output"
-          if printf '%s\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:'; then
+          output="$(godot --headless --editor --path . --quit 2>&1)" || { printf '%s\\n' "$output"; exit 1; }
+          printf '%s\\n' "$output"
+          if printf '%s\\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:'; then
             echo "Godot reported script or project errors."
             exit 1
           fi
       - name: Run project briefly
         run: |
-          output="$(godot --headless --path . --quit-after 3 2>&1)" || { printf '%s\n' "$output"; exit 1; }
-          printf '%s\n' "$output"
-          if printf '%s\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:'; then
+          output="$(godot --headless --path . --quit-after 3 2>&1)" || { printf '%s\\n' "$output"; exit 1; }
+          printf '%s\\n' "$output"
+          if printf '%s\\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:'; then
             echo "Godot runtime reported errors."
             exit 1
           fi
