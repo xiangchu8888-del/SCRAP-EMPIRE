@@ -2,9 +2,9 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: pending black-screen fix and validation status update
+> Latest documentation commit: d7fda701eedc3ca96883ad84d68e86ec5811f746
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
-> Current audited code commit: ffd778c005681af9afd3e17cdb53308ca0ed5516
+> Current audited code commit: 953afc83557732fec95d1111a0ff05cfbb21cd51
 
 ## 1. Collaboration contract
 
@@ -334,3 +334,20 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Inspected the actual job log for the browser visual step. Chromium loaded the exported game at 1440x900; canvas reported 1440x900; sampled color buckets=269; mean RGB channel standard deviation=57.02; pageErrors=[]; critical WASM/PCK request failures=[]. Log explicitly reports: "Browser visual smoke test passed: rendered canvas contains scene detail."
 - This is the first confirmed automated browser render of a non-blank game canvas. The current Pages build has now been deployed. It does not replace the user's own browser/device confirmation, but the test now verifies more than headless Godot startup.
 - User should retry the published page with a hard refresh. If their browser still shows a blank page, capture browser/device details and inspect live-site differences (cache, browser/WebGL compatibility, console/network) rather than assuming the local CI render proves every client environment.
+
+
+## 27. Return to Stage 3 — environment art sample implementation
+
+- User supplied a visual target board showing a much more detailed industrial scrapyard than the original low-poly prototype. User explicitly asked to establish the appearance of environment, objects, people and UI by referencing competitors and using a visual sample before further development. User then approved the next action: turn the sample into production standards and implement the environment assets in the actual game.
+- Collaboration route remains the established seven stages. This environment subtask is part of Stage 3 (art style); it does not reset the route or authorize skipping later stages. User's standing instruction remains: break each stage into concrete sub-items, produce multiple distinct options for each decision item, then implement the chosen direction; small experiments must not make the project lose the seven-stage sequence.
+- Audited the current game code before editing. The yard floor was a flat single-color PlaneMesh; the rear workshop was mostly a low wall/sign; fence detailing had rails/posts but no complete infill; scrap piles were mostly repeated box primitives; no recognizable construction machine prop existed. The previous A/B/C switch mainly recolored the same primitive scene and therefore did not meet the user's supplied visual target.
+- Added the first environment implementation in code commit `4252c0d4b1e8b4112963f480b413f11246707710`, then added three real ground-material variants in code commit `953afc83557732fec95d1111a0ff05cfbb21cd51`:
+  - procedural concrete shader with broad wear, fine aggregate and localized oil staining;
+  - A used industrial concrete, B cleaner/lighter concrete, C darker warmer salvage-yard surface, wired to the existing in-game A/B/C selector;
+  - corrugated-steel workshop facade with loading-bay recess/shutter, service door, window, beams, fasteners and sign;
+  - filled fence bays with impact plates, rails, vertical bars and diagonal braces;
+  - layered scrap sheet-metal and pipe clusters;
+  - static background excavator silhouette with tracks, cab, boom, bucket and hydraulic rams.
+- Added `docs/ENVIRONMENT_ART_SAMPLE_01.md` in commit `d7fda701eedc3ca96883ad84d68e86ec5811f746`. It records the reference-derived environment target, implemented first pass, the three ground treatments, production rules and acceptance checklist. The assets remain procedural prototype geometry, not final photorealistic production assets. The user's visual acceptance is pending.
+- The latest workflows triggered by these commits were still queued/in progress when this entry was written: code commit `953afc83557732fec95d1111a0ff05cfbb21cd51` has Godot CI `47647566297`, Pages deploy `47647566219`, Pages build `47647565855`; documentation HEAD `d7fda701eedc3ca96883ad84d68e86ec5811f746` has Godot CI `47647594959`, Pages deploy `47647594911`, Pages build `47647594119`. Check only the latest HEAD runs after this state update; earlier runs may be cancelled by subsequent pushes.
+- Next: validate the latest HEAD, inspect actual errors and repair. Once Pages browser visual test passes and deployment succeeds, ask the user to review the real in-game environment. Do not claim final art acceptance from headless CI. Continue with the next Stage 3 sub-item only after the environment pass is reviewed; prepare three distinct character-art options next. Preserve all six gameplay systems and the rest of the seven-stage route.
