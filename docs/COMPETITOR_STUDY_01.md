@@ -181,3 +181,43 @@ Before broad content production, the generator benchmark should pass:
 - Ship Graveyard Simulator 2 Steam: https://store.steampowered.com/app/2201940/Ship_Graveyard_Simulator_2/
 - Ship Graveyard Simulator 2 review / tool and camera observations: https://gertlushgaming.co.uk/ship-graveyard-simulator-2-review-is-dismantling-ships-as-fun-as-it-sounds/
 - Ship Graveyard Simulator 2 review / progression and dismantling feedback: https://roundtablecoop.com/reviews/ship-graveyard-simulator-2-review-solid-and-polished/
+
+
+## 10. First-machine onboarding research — compact electric motor
+
+Research date: 2026-12-06. This section extends competitor research for the selected first-machine direction; it does not alter the six-system gameplay.
+
+### 10.1 What the references actually demonstrate
+
+- **Ship Graveyard Simulator 2:** a top-rated player review describes the first job as a small free ship section that functions as a tutorial, teaching tools step by step; a separate review also describes the first dismantling target as a small section before progressively larger ships. This supports a small first workpiece and staged complexity, not the claim that every first task must be a particular machine. Sources: Steam review `https://steamcommunity.com/app/2201940/reviews/?browsefilter=toprated`; XboxAddict review `https://old.xboxaddict.com/Staff-Review/14992/Ship-Graveyard-Simulator-2.html`.
+- **Recycling Center Simulator:** a gameplay walkthrough shows the opening sequence installing the first paper shredder, negotiating for scrap, collecting waste, manually sorting, processing paper and selling the first output; later it adds another machine and a worker. This supports teaching one production path before adding equipment. Source: `https://www.youtube.com/watch?v=b5GSxoOfUGQ` (chapters in video description).
+- **Junkyard Simulator:** its official update explicitly adds one-time tutorials when players first approach the market, vehicle lift and parcel packer, alongside clearer controls and keybinding descriptions. Later updates describe a rebuilt tutorial. This supports contextual, just-in-time machine instruction. Sources: `https://steamcommunity.com/app/671970/allnews/` and `https://store.steampowered.com/news/posts/?appgroupname=Junkyard+Simulator&appids=671970&enddate=1771086009&feed=steam_community_announcements`.
+
+### 10.2 Why a small electric motor is a good first machine (design inference)
+
+A compact induction motor has a compact, recognizable silhouette and a limited set of major assemblies. Technical references identify the terminal/conduit box, end bells/end shields, housing/frame, stator core and windings, rotor, shaft, bearings and cooling fan. A motor-rewinding guide describes a basic disassembly sequence of documenting configuration, removing end bells, removing rotor, then bearings. Sources: `https://pspowers.com/wp-content/uploads/2021/05/Motor-Control-Fundamentals-PDFDrive-.pdf#page=20`; `https://www.imeep-eg.org/wp-content/uploads/2022/09/Motor-Rewinding-Guideline-Final_20220815-.pdf#page=15`.
+
+For the game, simplify this real assembly into four readable, recoverable gameplay groups; do not simulate every bolt or bearing:
+1. Terminal box / external electrical cover — small steel or plastic housing; easy first interaction.
+2. End cover and cooling fan — one visible assembly; reveals the rotor end.
+3. Rotor and shaft — reusable metal assembly if condition is good.
+4. Stator and copper windings — valuable used-part or destructive copper recovery outcome.
+
+The outer motor frame/housing remains the structural shell and can be valued separately as steel/iron after the inner assemblies are removed. Do not promise that every stator winding is reusable; inspection condition should govern used-part versus material value.
+
+### 10.3 First-machine scope guardrails
+
+- One compact, bench/floor-mounted induction motor; no attached pump, gearbox or belt-driven machine in the tutorial version.
+- 3–4 meaningful interactions, not screw-by-screw teardown.
+- Teach inspection first, then a simple safe/efficient removal order; allow the player to choose a more valuable but riskier action later as the six systems mature.
+- Every removed group should visibly expose the next layer and have distinct used-part/material outcomes.
+- Keep the same core economic decision (whole-machine sale / repair later / dismantle) even if the tutorial initially guides the player through a limited route.
+- The later diesel generator remains a higher-complexity machine and is not discarded.
+
+### 10.4 Three visual directions prepared for selection
+
+- **A — Enclosed industrial motor:** compact blue cast-iron finned housing, end cover, shaft, terminal box. Most legible and production-efficient; internals are revealed progressively.
+- **B — Open-frame salvage motor:** exposed frame and visible copper stator/rotor from the start. Strongest mechanical appeal, but less suitable for a first appraisal because it reveals too much before the player acts.
+- **C — Reconditioned workshop motor:** silver-grey body with yellow safety guard and dark end cap, mixed new/old repair clues. Balanced commercial look; communicates a machine that has been repaired before.
+
+These are concept options, not an approved final design. The generated comparison board is a concept reference only, not a game asset or evidence of implementation. Wait for the user's choice/mix before locking the appearance and implementing the selected version.
