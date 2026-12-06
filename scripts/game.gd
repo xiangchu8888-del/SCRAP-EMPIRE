@@ -120,11 +120,7 @@ func _build_environment() -> void:
 	_add_sorting_station(Vector3(-4.7, 0.0, 3.55))
 	_add_workbench(Vector3(4.85, 0.0, 0.15))
 	_add_tire_stack(Vector3(-5.0, 0.0, 1.0))
-	_add_environment_art_pass()
-	_add_warehouse_facade()
-	_add_fence_mesh_panels()
-	_add_scrap_detail_clusters()
-	_add_static_excavator(Vector3(-4.55, 0.0, -2.55))
+	# Stage 3 authored environment assets replace the earlier primitive-heavy art pass.
 	_build_environment_style_variants()
 	_add_visual_box(Vector3(0.0, 0.48, -6.78), Vector3(3.4, 0.95, 0.10), Color(0.19, 0.28, 0.26))
 	_add_visual_box(Vector3(0.0, 0.98, -6.70), Vector3(2.9, 0.08, 0.06), Color(0.88, 0.67, 0.22))
@@ -1848,69 +1844,33 @@ func _add_generator_art_pass() -> void:
 
 
 func _build_environment_style_variants() -> void:
-	# Each option gets its own visible geometry, not merely a recolor of the same yard.
-	var industrial := Node3D.new()
-	industrial.name = "StyleEnvironment_A_Industrial"
-	add_child(industrial)
-	style_environment_nodes["A"] = industrial
-	# Heavy steel service canopy, exposed beams and work lights.
-	_style_box(industrial, Vector3(0.0, 3.15, -3.85), Vector3(10.8, 0.18, 3.1), Color(0.20, 0.25, 0.27), 0.78, 0.72)
-	for x in [-5.1, -3.2, 3.2, 5.1]:
-		_style_box(industrial, Vector3(x, 1.55, -3.85), Vector3(0.16, 3.1, 0.16), Color(0.30, 0.35, 0.36), 0.82, 0.58)
-	for x in [-4.2, -2.1, 0.0, 2.1, 4.2]:
-		_style_box(industrial, Vector3(x, 3.02, -3.85), Vector3(0.10, 0.12, 2.9), Color(0.48, 0.51, 0.49), 0.84, 0.48)
-		_style_box(industrial, Vector3(x, 2.88, -5.18), Vector3(0.42, 0.06, 0.24), Color(0.91, 0.68, 0.20), 0.38, 0.62)
-	# Industrial cable reels and stacked steel stock.
-	for x in [-5.2, 5.2]:
-		_style_cylinder(industrial, Vector3(x, 0.42, -1.35), 0.52, 0.84, Color(0.25, 0.30, 0.31), 0.76, 0.7)
-		_style_cylinder(industrial, Vector3(x, 0.88, -1.35), 0.40, 0.10, Color(0.60, 0.43, 0.23), 0.52, 0.8)
-	# Heavy industrial visual language: exposed pipe rack on the rear wall.
-	for y in [1.25, 1.55, 1.85]:
-		_style_box(industrial, Vector3(0.0, y, -6.05), Vector3(7.2, 0.075, 0.075), Color(0.46, 0.49, 0.47), 0.86, 0.48)
+	# Three authored OBJ scene kits: geometry and material identity differ per direction.
+	var asset_paths := {
+		"A": "res://assets/environment/environment_a.obj",
+		"B": "res://assets/environment/environment_b.obj",
+		"C": "res://assets/environment/environment_c.obj"
+	}
+	var node_names := {
+		"A": "StyleEnvironment_A_Industrial",
+		"B": "StyleEnvironment_B_Modern",
+		"C": "StyleEnvironment_C_Salvage"
+	}
+	for style_id in ["A", "B", "C"]:
+		var root := Node3D.new()
+		root.name = str(node_names[style_id])
+		add_child(root)
+		style_environment_nodes[style_id] = root
+		var imported_mesh := load(str(asset_paths[style_id])) as Mesh
+		if imported_mesh == null:
+			push_error("Failed to load authored environment mesh: " + str(asset_paths[style_id]))
+			continue
+		var model := MeshInstance3D.new()
+		model.name = "AuthoredEnvironmentMesh_" + style_id
+		model.mesh = imported_mesh
+		model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		root.add_child(model)
+		root.visible = false
 
-	var modern := Node3D.new()
-	modern.name = "StyleEnvironment_B_Modern"
-	add_child(modern)
-	style_environment_nodes["B"] = modern
-	# Bright modular processing hall with clean canopy and glazed front.
-	_style_box(modern, Vector3(0.0, 2.65, -5.55), Vector3(10.2, 3.0, 0.42), Color(0.72, 0.81, 0.83), 0.22, 0.42)
-	_style_box(modern, Vector3(0.0, 3.45, -5.18), Vector3(10.8, 0.20, 1.25), Color(0.88, 0.92, 0.91), 0.18, 0.36)
-	for x in [-4.65, -2.4, 2.4, 4.65]:
-		_style_box(modern, Vector3(x, 1.55, -4.95), Vector3(0.12, 3.0, 0.12), Color(0.25, 0.39, 0.46), 0.48, 0.32)
-	for x in [-3.6, -1.2, 1.2, 3.6]:
-		_style_box(modern, Vector3(x, 2.35, -5.29), Vector3(1.9, 1.25, 0.045), Color(0.20, 0.43, 0.55), 0.28, 0.24)
-		_style_box(modern, Vector3(x, 1.67, -5.22), Vector3(1.65, 0.07, 0.06), Color(0.92, 0.96, 0.93), 0.18, 0.3)
-	# Neat, color-coded recycling cells and a visible conveyor.
-	for i in range(4):
-		var bx := -3.45 + float(i) * 2.3
-		var colors := [Color(0.18, 0.43, 0.62), Color(0.84, 0.49, 0.17), Color(0.28, 0.56, 0.40), Color(0.48, 0.52, 0.57)]
-		_style_box(modern, Vector3(bx, 0.52, -2.75), Vector3(1.55, 1.0, 1.05), colors[i], 0.28, 0.42)
-		_style_box(modern, Vector3(bx, 1.06, -2.75), Vector3(1.62, 0.08, 1.12), Color(0.88, 0.92, 0.91), 0.24, 0.32)
-	_style_box(modern, Vector3(0.0, 0.92, -0.95), Vector3(5.9, 0.18, 0.75), Color(0.29, 0.36, 0.38), 0.66, 0.38)
-	for x in [-2.5, -1.25, 0.0, 1.25, 2.5]:
-		_style_cylinder(modern, Vector3(x, 0.72, -0.95), 0.16, 0.42, Color(0.58, 0.66, 0.67), 0.72, 0.3)
-
-	var salvage := Node3D.new()
-	salvage.name = "StyleEnvironment_C_Salvage"
-	add_child(salvage)
-	style_environment_nodes["C"] = salvage
-	# Broken lean-to made from mismatched salvaged sheets and rusted supports.
-	for x in [-4.8, -2.4, 0.0, 2.4, 4.8]:
-		_style_box(salvage, Vector3(x, 1.25, -4.95), Vector3(0.14, 2.5, 0.14), Color(0.31, 0.22, 0.16), 0.56, 0.94)
-	for i in range(7):
-		var px := -4.8 + float(i) * 1.6
-		var sheet := _style_box(salvage, Vector3(px, 2.65 + float(i % 2) * 0.12, -4.95), Vector3(1.72, 0.10, 2.65), Color(0.39 + float(i % 3) * 0.045, 0.23, 0.14), 0.48, 0.98)
-		sheet.rotation_degrees = Vector3(0.0, 0.0, float((i % 3) - 1) * 4.0)
-	# Irregular heaps, crushed panels, tires and rust drums at the yard edges.
-	for cluster in [Vector3(-5.2, 0.0, 0.1), Vector3(5.25, 0.0, 0.25), Vector3(-4.9, 0.0, 4.15)]:
-		for i in range(10):
-			var piece := _style_box(salvage, cluster + Vector3(float(i % 3) * 0.34 - 0.34, 0.16 + float(i / 3) * 0.18, float(i % 2) * 0.30 - 0.15), Vector3(0.72 + float(i % 2) * 0.28, 0.12, 0.56), Color(0.28 + float(i % 4) * 0.07, 0.20 + float(i % 3) * 0.035, 0.13), 0.58, 0.98)
-			piece.rotation_degrees = Vector3(float(i * 8), float(i * 29), float((i % 3) - 1) * 12.0)
-		_style_cylinder(salvage, cluster + Vector3(0.75, 0.38, 0.62), 0.34, 0.76, Color(0.42, 0.19, 0.12), 0.44, 0.98)
-	# Make the three geometry sets mutually exclusive at runtime.
-	industrial.visible = false
-	modern.visible = false
-	salvage.visible = false
 
 func _style_box(parent: Node3D, box_position: Vector3, box_size: Vector3, tint: Color, metallic: float, roughness: float) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
