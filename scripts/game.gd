@@ -441,20 +441,21 @@ func _add_pallet_stack(base: Vector3) -> void:
 
 func _add_fence_details() -> void:
 	# Modular perimeter bays with load-bearing posts, mesh wires and diagonal braces.
-	for z in [-6.5, -4.5, -2.5, -0.5, 1.5, 3.5, 5.5]:
+	for z_value in [-6.5, -4.5, -2.5, -0.5, 1.5, 3.5, 5.5]:
+		var fence_z: float = float(z_value)
 		for x in [-6.88, 6.88]:
-			_add_visual_box(Vector3(x, 1.05, z), Vector3(0.16, 2.1, 0.16), Color(0.18, 0.23, 0.23))
+			_add_visual_box(Vector3(x, 1.05, fence_z), Vector3(0.16, 2.1, 0.16), Color(0.18, 0.23, 0.23))
 			for y in [0.18, 1.92]:
-				_add_visual_box(Vector3(x, y, z), Vector3(0.22, 0.09, 0.22), Color(0.48, 0.52, 0.49))
-		_add_visual_box(Vector3(0.0, 1.92, z), Vector3(13.8, 0.09, 0.09), Color(0.32, 0.38, 0.37))
-		_add_visual_box(Vector3(-6.88, 0.40, z), Vector3(0.09, 0.08, 1.88), Color(0.32, 0.38, 0.37))
-		_add_visual_box(Vector3(6.88, 0.40, z), Vector3(0.09, 0.08, 1.88), Color(0.32, 0.38, 0.37))
+				_add_visual_box(Vector3(x, y, fence_z), Vector3(0.22, 0.09, 0.22), Color(0.48, 0.52, 0.49))
+		_add_visual_box(Vector3(0.0, 1.92, fence_z), Vector3(13.8, 0.09, 0.09), Color(0.32, 0.38, 0.37))
+		_add_visual_box(Vector3(-6.88, 0.40, fence_z), Vector3(0.09, 0.08, 1.88), Color(0.32, 0.38, 0.37))
+		_add_visual_box(Vector3(6.88, 0.40, fence_z), Vector3(0.09, 0.08, 1.88), Color(0.32, 0.38, 0.37))
 		for side in [-1.0, 1.0]:
 			for j in range(9):
-				var wire_z := z - 0.84 + float(j) * 0.21
+				var wire_z: float = fence_z - 0.84 + float(j) * 0.21
 				_add_visual_box(Vector3(side * 6.79, 1.02, wire_z), Vector3(0.035, 1.72, 0.018), Color(0.42, 0.48, 0.47))
-			var brace := _add_visual_box(Vector3(side * 6.78, 1.02, z), Vector3(0.06, 1.50, 0.07), Color(0.28, 0.35, 0.35))
-			brace.rotation.z = deg_to_rad(25.0 if int((z + 6.5) / 2.0) % 2 == 0 else -25.0)
+			var brace: MeshInstance3D = _add_visual_box(Vector3(side * 6.78, 1.02, fence_z), Vector3(0.06, 1.50, 0.07), Color(0.28, 0.35, 0.35))
+			brace.rotation.z = deg_to_rad(25.0 if int((fence_z + 6.5) / 2.0) % 2 == 0 else -25.0)
 	_add_visual_box(Vector3(-6.88, 1.34, 0.0), Vector3(0.08, 0.08, 13.5), Color(0.32, 0.38, 0.37))
 	_add_visual_box(Vector3(6.88, 1.34, 0.0), Vector3(0.08, 0.08, 13.5), Color(0.32, 0.38, 0.37))
 
@@ -492,7 +493,7 @@ func _add_sorting_station(base: Vector3) -> void:
 		hopper.position = Vector3(x, 0.49, base.z)
 		add_child(hopper)
 		for angle in [0.0, 90.0, 180.0, 270.0]:
-			var rim := _add_visual_box(Vector3(x, 0.96, base.z), Vector3(0.82, 0.055, 0.07), bin_colors[i].lightened(0.24))
+			var rim: MeshInstance3D = _add_visual_box(Vector3(x, 0.96, base.z), Vector3(0.82, 0.055, 0.07), bin_colors[i].lightened(0.24))
 			rim.rotation_degrees.y = angle
 		_add_visual_box(Vector3(x, 0.50, base.z + 0.39), Vector3(0.54, 0.23, 0.035), Color(0.12, 0.17, 0.18))
 		var label := Label3D.new()
@@ -860,7 +861,7 @@ func _add_module_detail_cylinder(parent: Node3D, local_position: Vector3, radius
 	return instance
 
 
-func _add_visual_box(box_position: Vector3, box_size: Vector3, box_color: Color) -> void:
+func _add_visual_box(box_position: Vector3, box_size: Vector3, box_color: Color) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
 	var box_mesh := BoxMesh.new()
 	box_mesh.size = box_size
@@ -871,6 +872,7 @@ func _add_visual_box(box_position: Vector3, box_size: Vector3, box_color: Color)
 	mesh_instance.material_override = material
 	mesh_instance.position = box_position
 	add_child(mesh_instance)
+	return mesh_instance
 
 func _add_generator_frame() -> void:
 	var frame_color := Color(0.17, 0.20, 0.20)
