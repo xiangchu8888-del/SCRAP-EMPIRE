@@ -2,9 +2,9 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: d7fda701eedc3ca96883ad84d68e86ec5811f746
+> Latest documentation commit: pending update after the current environment prop pass
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
-> Current audited code commit: 953afc83557732fec95d1111a0ff05cfbb21cd51
+> Current audited code commit: f9d5e843ba2831ddb487ddce620a4c43b9e07d44
 
 ## 1. Collaboration contract
 
@@ -410,3 +410,13 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Code commit: `05f14bc9dd946afbda5ae32af7c8ba32478a5931`. OBJ geometry/material assignment corrections were committed in the subsequent asset commits; check latest main HEAD and Actions, not only this intermediate code commit.
 - This is a stronger environment mesh prototype, but it is **not yet a final production art pass** and must not be described as approved. Automated Godot import and browser visual validation are still required; after deployment, inspect the real game result against the reference target. The user must review the actual result before moving to character art options.
 - Do not advance to generator redesign or character/UI art selection as a detour. The current art task is the three whole-yard visual directions. Once environment quality is accepted, continue Stage 3 with the three character options, then supporting objects and UI, keeping the seven-stage route intact.
+
+
+## 33. Stage 3 — shared yard prop refinement after A/B/C mesh kits
+
+- Code commit: `f9d5e843ba2831ddb487ddce620a4c43b9e07d44` (`art: replace shared yard primitives with structured salvage props`).
+- Continued the whole-yard pass rather than isolating the generator: scrap heaps now combine faceted cast fragments, cut pipe sections and a wheel hub; storage containers use corner castings, corrugated ribs, door leaves and locking bars; the sorting station uses tapered receiving hoppers; the workbench has a framed structure, pegboard, hanging tools, vise and grinding wheel; yard lamps use tapered poles, arms and hoods; perimeter fencing has framed bays, wire members and diagonal bracing.
+- The three imported A/B/C environment meshes remain separate and are still switched by the in-game style selector. Shared yard props are being upgraded as a common readability layer; they are not yet three independently art-directed complete yards.
+- Automated validation is required for the new `PrismMesh` and updated GDScript functions. Check Godot CI and Pages/browser visual validation for this exact code commit.
+- Stage 3 remains **in progress / not accepted**. The three environment directions still need actual in-game comparison, camera-distance inspection and user review. Character, generator, object and UI art remain prototype-level and are not being declared complete.
+- Next environment sub-items: remove remaining oversized primitive boundary/yard blocks where they read as placeholders; inspect the A/B/C mesh placement/material visibility; ensure the shared prop layer does not flatten the visual differences among A/B/C. Then prepare the three differentiated character appearance options as required by the seven-stage option-first workflow.
