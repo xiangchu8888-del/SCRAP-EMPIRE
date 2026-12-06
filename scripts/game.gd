@@ -1195,6 +1195,7 @@ func _refresh_interface() -> void:
 		upgrade_tool_button.text = "升级拆解工具（$%d）" % (120 + tool_level * 100) if tool_level < 3 else "拆解工具已满级"
 
 func _apply_art_style(style_id: String) -> void:
+	# The selected presentation variant never changes gameplay state or machine data.
 	current_art_style = style_id
 	var style_names := {
 		"A": "A 真实工业风",
