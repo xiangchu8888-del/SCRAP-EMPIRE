@@ -96,3 +96,8 @@ Code commit `f9d5e843ba2831ddb487ddce620a4c43b9e07d44` upgrades several remainin
 - Perimeter fence bays gain framed posts, wire members and diagonal braces.
 
 This is a supporting shared-prop refinement, not a final environment pass. A/B/C still use distinct imported environment meshes; these common props do not yet make the entire yard independently styled per variant. Check the exact commit's Godot import/runtime validation and Pages browser smoke test, then inspect the result from the normal player camera before claiming visual acceptance.
+
+
+## 2026-12-06 — Authored facade visibility correction
+
+Follow-up code commit `e40cc0076b6538082c2875775ff32ce2473b5e74` removes the generic visible boundary-wall blocks and rear sign backing that competed with the new A/B/C workshop silhouettes. Invisible collision-only boundaries retain the yard limits, and the yard title is moved above the facade. Validate that the player remains contained and the facade remains visible in the browser build.
