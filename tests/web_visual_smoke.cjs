@@ -37,7 +37,7 @@ const { spawn } = require("child_process");
     const criticalFailures = [];
     page.on("pageerror", error => pageErrors.push(error.message));
     page.on("requestfailed", request => {
-      if (/\\.(wasm|pck)(\\?|$)/i.test(request.url())) {
+      if (request.url().includes(".wasm") || request.url().includes(".pck")) {
         criticalFailures.push(request.url() + " :: " + request.failure()?.errorText);
       }
     });
