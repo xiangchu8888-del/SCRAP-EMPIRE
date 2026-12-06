@@ -302,3 +302,15 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Latest Pages run: `47644380042` (run #61), currently in progress when checked.
 - Earlier runs were cancelled because rapid sequential commits superseded them. The only runs to judge are the latest runs for commit `718be8ab8b22c8128501b167c294df77eb0f5550`.
 - Do not give the user a new-play URL until the latest validation and deployment complete successfully.
+
+
+## 24. Second black-screen report and browser-level validation
+
+- User provided a second screenshot showing the Pages game canvas still uniformly dark/blank after the previous "success" report. This confirms the previous repair was not sufficient. Retract the claim that the game was verified playable: the prior Godot headless checks and Pages deployment only passed their limited checks.
+- The last known deployed commit at the time of the screenshot was `3f98359382f6bdb3213c32751cce0d6ebf5a01b3`; its Godot CI and Pages workflow were green, but no browser rendering check existed.
+- Current source still builds the scene dynamically in `scripts/game.gd`; the main scene is a minimal Node3D with that script attached. The camera is explicitly set current in `_build_player()`. The previous `get_viewport_rect()` parse issue had already been replaced with `get_viewport().get_visible_rect()`; that fix alone did not resolve the user's observed black screen.
+- Added `tests/web_visual_smoke.cjs` to start the exported web build locally in Chromium/Playwright, collect JavaScript page errors and failed WASM/PCK requests, capture the canvas, and reject a near-uniform/blank render based on sampled color variation.
+- Updated `.github/workflows/deploy-pages.yml` to install Node.js, Playwright and Chromium and run the browser visual smoke test after Web export but before uploading the Pages artifact. A blank browser canvas should now fail deployment rather than be published.
+- Browser test source and workflow commits: `2b8ac57b75a23e635bffa534fbfc282540134581`, `7fd2a692cbf2a00ebeec1dccf3452718cea4223c`, `e72851dcab8853b9c53a6822713f16693b400147`, `b9d7f7c5cc51b793fbde920febef85c4a9ea8b1d`, and latest matcher simplification commit `216aa421bc9f8caa274a7104bfb39b156ae4bd42`.
+- Latest workflow runs for `216aa421bc9f8caa274a7104bfb39b156ae4bd42`: Godot CI `47645100311` and Pages build/deploy `47645100248`; both were still in progress at the time this state note was written. The Pages job includes the new browser visual test step.
+- Do not tell the user the black-screen issue is fixed, and do not provide the Pages URL as ready to play until the new browser test passes. If it fails, inspect the browser test logs, diagnose the actual Web runtime error/rendering issue, repair and rerun. A successful browser smoke test is the minimum release gate; user screenshot remains the final confirmation.
