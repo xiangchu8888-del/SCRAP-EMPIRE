@@ -260,3 +260,12 @@ The user explicitly reaffirmed that the seven-stage process and the following ex
 Current active position: Stage 3 — Art-style baseline. First sub-item: diesel generator overall visual design. Three concept directions A (classic industrial), B (modern modular), and C (heavy modified salvage) have been prepared and recorded in docs/ART_DIRECTION_01.md. They are options, not approved designs. The existing game remains on its current prototype appearance until the user selects or requests a combination. Next after generator selection/implementation: three character appearance option sets, then yard/environment, materials and lighting.
 
 Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot CI run 47621340764 succeeded. Its deploy run 47621340779 was cancelled by a later push. Documentation commit 7ae38c5e0c14fb5ceef6294afd811acae555056a has Godot CI 47621355273 and web deployment 47621355256 both successful. The successful documentation deployment does not prove that the newer generator material code was included in the deployed build; trigger/check a deployment for the code commit when implementing the selected generator direction.
+
+
+## 21. First-machine direction — reference research extended
+
+- User accepted the recommendation to use a compact electric motor as the first teaching machine and asked to continue competitor/reference research.
+- Extended `docs/COMPETITOR_STUDY_01.md` with evidence from Ship Graveyard Simulator 2's small tutorial workpiece, Recycling Center Simulator's one-machine-to-first-sale onboarding sequence, and Junkyard Simulator's contextual machine tutorials.
+- Technical motor references support a compact induction motor assembly with terminal box, end shields, rotor/shaft, stator/windings, bearings and cooling fan. For our game this is simplified to 3–4 meaningful groups, not bolt-level teardown.
+- Three concept directions prepared for the first motor: A enclosed industrial blue cast-iron motor; B open-frame exposed mechanical motor; C reconditioned silver-grey motor with yellow guard. These are unapproved options. The generated concept board is illustrative only and is not a game asset.
+- Current seven-stage position remains Stage 3 (art-style baseline), first-machine asset subtask. The seven-stage route and option-first collaboration method remain unchanged. After selecting the motor direction, implement it as the first machine, then continue character/yard art options; do not forget the wider stage sequence because of this first-machine scope adjustment.
