@@ -2,9 +2,9 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: pending state sync after art implementation
+> Latest documentation commit: pending generator concept option sync
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
-> Current audited code commit: 4ab0d14f03f1f09acf94dce65400b00838a83cd6
+> Current audited code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a
 
 ## 1. Collaboration contract
 
@@ -245,3 +245,18 @@ Status mapping:
 - Code commit: `4162a4b27796b841a8c0cbc5e954d0db9dae6c6a` (`art: distinguish generator module material response`).
 - Updated the four removable generator modules to use separate metallic/roughness responses matching the art baseline: painted steel casing, cast engine metal, copper alternator and aluminium radiator.
 - This is a focused first implementation of the art standard; it does not claim the full generator, characters or yard have passed visual acceptance. Check the new Godot CI and web deployment before treating the build as playable.
+
+
+## 20. Collaboration workflow reaffirmed and current art subtask
+
+The user explicitly reaffirmed that the seven-stage process and the following execution method are essential and must survive all small changes/new experiments:
+- Keep the seven-stage route as the persistent project backbone; a local experiment never replaces or resets it.
+- Break the active stage into small concrete sub-items.
+- For each sub-item, create several genuinely different versions/options (normally at least three) and show them to the user.
+- Do not unilaterally choose a visual/product direction. Wait for the user's selection or requested mix before treating an option as approved and implementing that specific look.
+- After selection, record the decision, implement it in Godot, validate CI/deployment, and move to the next sub-item. Keep the project state and stage index current.
+- Do not re-ask settled decisions or make the user manage routine implementation. Keep responses concise and action-focused.
+
+Current active position: Stage 3 — Art-style baseline. First sub-item: diesel generator overall visual design. Three concept directions A (classic industrial), B (modern modular), and C (heavy modified salvage) have been prepared and recorded in docs/ART_DIRECTION_01.md. They are options, not approved designs. The existing game remains on its current prototype appearance until the user selects or requests a combination. Next after generator selection/implementation: three character appearance option sets, then yard/environment, materials and lighting.
+
+Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot CI run 47621340764 succeeded. Its deploy run 47621340779 was cancelled by a later push. Documentation commit 7ae38c5e0c14fb5ceef6294afd811acae555056a has Godot CI 47621355273 and web deployment 47621355256 both successful. The successful documentation deployment does not prove that the newer generator material code was included in the deployed build; trigger/check a deployment for the code commit when implementing the selected generator direction.
