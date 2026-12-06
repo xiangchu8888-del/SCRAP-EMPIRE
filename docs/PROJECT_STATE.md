@@ -314,3 +314,12 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Browser test source and workflow commits: `2b8ac57b75a23e635bffa534fbfc282540134581`, `7fd2a692cbf2a00ebeec1dccf3452718cea4223c`, `e72851dcab8853b9c53a6822713f16693b400147`, `b9d7f7c5cc51b793fbde920febef85c4a9ea8b1d`, and latest matcher simplification commit `216aa421bc9f8caa274a7104bfb39b156ae4bd42`.
 - Latest workflow runs for `216aa421bc9f8caa274a7104bfb39b156ae4bd42`: Godot CI `47645100311` and Pages build/deploy `47645100248`; both were still in progress at the time this state note was written. The Pages job includes the new browser visual test step.
 - Do not tell the user the black-screen issue is fixed, and do not provide the Pages URL as ready to play until the new browser test passes. If it fails, inspect the browser test logs, diagnose the actual Web runtime error/rendering issue, repair and rerun. A successful browser smoke test is the minimum release gate; user screenshot remains the final confirmation.
+
+
+## 25. Browser test environment failure and portable server fix
+
+- The user shared GitHub Actions run #68 (`47645150394`) showing the browser visual validation step failed. Inspected the exact job log: Godot import, headless startup, Web export, Node setup, and Playwright dependency installation all succeeded. The browser itself did not start because the test attempted to spawn `python3`, which is absent from the `barichello/godot-ci:4.4.1` container (`Error: spawn python3 ENOENT`).
+- This is a test harness/environment failure, not yet evidence of a new game runtime failure. No Pages artifact was uploaded and no deploy occurred, correctly preventing an unverified build from going live.
+- Fixed `tests/web_visual_smoke.cjs` in commit `7ebb2de884195bbca0480ff9bec236e4dc5356ed`: replaced the external Python HTTP server with a Node built-in HTTP server, including explicit MIME types for HTML/JS/WASM/PCK and same-origin isolation headers. This removes the missing-Python dependency.
+- New validation runs for the fix: Godot CI `47645475040`, Pages build/deploy `47645474933`, GitHub Pages `47645473922`. They were queued when this note was written.
+- Next: inspect the Pages job and browser visual test output. Only if Chromium loads the game, has no page errors/failed critical assets, and the canvas shows non-uniform rendered scene detail may the build be deployed and offered for user testing. If it fails, continue from the actual browser error logs.
