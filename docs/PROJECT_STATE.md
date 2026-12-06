@@ -2,9 +2,9 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: pending generator concept option sync
+> Latest documentation commit: pending three-style in-game comparison build
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
-> Current audited code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a
+> Current audited code commit: ffd778c005681af9afd3e17cdb53308ca0ed5516
 
 ## 1. Collaboration contract
 
@@ -269,3 +269,19 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Technical motor references support a compact induction motor assembly with terminal box, end shields, rotor/shaft, stator/windings, bearings and cooling fan. For our game this is simplified to 3–4 meaningful groups, not bolt-level teardown.
 - Three concept directions prepared for the first motor: A enclosed industrial blue cast-iron motor; B open-frame exposed mechanical motor; C reconditioned silver-grey motor with yellow guard. These are unapproved options. The generated concept board is illustrative only and is not a game asset.
 - Current seven-stage position remains Stage 3 (art-style baseline), first-machine asset subtask. The seven-stage route and option-first collaboration method remain unchanged. After selecting the motor direction, implement it as the first machine, then continue character/yard art options; do not forget the wider stage sequence because of this first-machine scope adjustment.
+
+
+## 22. In-game art-style comparison build
+
+- The user clarified the Stage 3 goal: establish the overall art presentation across environment, machines/objects, people, materials/lighting and UI before proceeding with deeper dismantling design or expanding machine content.
+- The user asked to experience the three candidate art styles inside the actual playable game, not only as concept images.
+- Implemented code commit: `ffd778c005681af9afd3e17cdb53308ca0ed5516` (`feat: add three playable art style variants`).
+- Added three in-game style selectors to the HUD:
+  - A — realistic industrial: more restrained/desaturated colors, neutral workshop lighting and dark industrial HUD.
+  - B — bright modern industrial: brighter/cooler colors, stronger ambient fill and light HUD.
+  - C — weathered rugged salvage: darker warm/rust-biased palette, warmer directional light and rugged dark HUD.
+- The variants reuse the same yard, generator, player/NPCs, objects, controls and gameplay. Switching is intended to change presentation only, allowing a fair side-by-side play comparison.
+- The style switcher derives each variant from saved baseline material colors rather than repeatedly recoloring an already modified version.
+- This is a first in-game art-direction comparison pass, not a final production art lock. The procedural geometry and placeholder characters remain unchanged in shape; the comparison primarily changes material palette/PBR response, lighting and HUD treatment.
+- Godot CI run `47628264093` and Pages deployment run `47628264137` were created for the code commit and were still running at the time this entry was prepared. Do not claim validation/deployment success until checked.
+- Next: check both workflows; fix any parse/runtime/export errors. Once deployed, ask the user to compare A/B/C in the same playable build. Record the selected/fused style as the Stage 3 art baseline, then continue with separate environment, machine, character, prop and UI sample refinements. Do not jump to Stage 4 until Stage 3 visual baseline is accepted.
