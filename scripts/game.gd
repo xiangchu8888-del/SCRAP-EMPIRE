@@ -706,12 +706,24 @@ func _build_interface() -> void:
 	layer.add_child(ui_root)
 
 	var panel := PanelContainer.new()
-	panel.position = Vector2(18.0, 18.0)
-	panel.custom_minimum_size = Vector2(320.0, 0.0)
+	panel.anchor_left = 0.0
+	panel.anchor_top = 0.0
+	panel.anchor_right = 0.0
+	panel.anchor_bottom = 0.0
+	panel.offset_left = 18.0
+	panel.offset_top = 18.0
+	panel.offset_right = 358.0
+	panel.offset_bottom = minf(620.0, get_viewport_rect().size.y * 0.70)
 	ui_root.add_child(panel)
 
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+
 	var layout := VBoxContainer.new()
-	panel.add_child(layout)
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(layout)
 
 	var heading := Label.new()
 	heading.text = "废品帝国  |  原型 01"
@@ -774,7 +786,14 @@ func _build_interface() -> void:
 	layout.add_child(save_button)
 
 	var movement_panel := VBoxContainer.new()
-	movement_panel.position = Vector2(18.0, 520.0)
+	movement_panel.anchor_left = 0.0
+	movement_panel.anchor_top = 1.0
+	movement_panel.anchor_right = 0.0
+	movement_panel.anchor_bottom = 1.0
+	movement_panel.offset_left = 18.0
+	movement_panel.offset_top = -190.0
+	movement_panel.offset_right = 178.0
+	movement_panel.offset_bottom = -16.0
 	ui_root.add_child(movement_panel)
 	var forward_button := Button.new()
 	forward_button.text = "▲  前进"
@@ -805,13 +824,13 @@ func _build_interface() -> void:
 
 	prompt_label = Label.new()
 	prompt_label.anchor_left = 0.5
-	prompt_label.anchor_top = 0.84
+	prompt_label.anchor_top = 1.0
 	prompt_label.anchor_right = 0.5
-	prompt_label.anchor_bottom = 0.84
-	prompt_label.offset_left = -280.0
-	prompt_label.offset_top = -18.0
-	prompt_label.offset_right = 280.0
-	prompt_label.offset_bottom = 30.0
+	prompt_label.anchor_bottom = 1.0
+	prompt_label.offset_left = -minf(340.0, get_viewport_rect().size.x * 0.42)
+	prompt_label.offset_top = -76.0
+	prompt_label.offset_right = minf(340.0, get_viewport_rect().size.x * 0.42)
+	prompt_label.offset_bottom = -22.0
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_label.add_theme_font_size_override("font_size", 21)
 	ui_root.add_child(prompt_label)
@@ -832,8 +851,9 @@ func _input(event: InputEvent) -> void:
 		_rotate_camera(event.relative)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
-		# Touchscreen: drag anywhere on the 3D view to orbit the camera.
-		_rotate_camera(event.relative)
+		# Touch gestures over UI controls must not rotate the world camera.
+		if get_viewport().gui_get_hovered_control() == null:
+			_rotate_camera(event.relative)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E:
 			_dismantle_target()
