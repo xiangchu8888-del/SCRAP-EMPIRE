@@ -82,3 +82,17 @@ The user rejected the previous A/B/C output because it still read as simple prim
 - C: irregular salvaged lean-to, patched sheet roof, leaning supports, scrap stock and rust drums.
 
 The runtime selector loads one mesh kit at a time. This pass intentionally concentrates on the environment; characters, shared generator model and UI are not yet redesigned. It remains a prototype mesh pass and must pass Godot import + browser visual validation and then user visual review before acceptance.
+
+
+## 2026-12-06 — Shared yard prop refinement pass
+
+Code commit `f9d5e843ba2831ddb487ddce620a4c43b9e07d44` upgrades several remaining shared yard assets that still read as primitive placeholders:
+
+- Scrap heaps combine faceted cast-metal fragments, cut pipes and a discarded wheel hub instead of stacks of uniform cubes.
+- Storage containers are built from corner castings, frame rails, corrugated sheet ribs, door leaves and locking bars.
+- The sorting station uses tapered receiving hoppers with material-specific colors and labels.
+- The workbench includes a load-bearing frame, lower braces, pegboard, hanging tools, vise and grinding wheel.
+- Yard lights use tapered poles, cantilever arms and formed lamp hoods.
+- Perimeter fence bays gain framed posts, wire members and diagonal braces.
+
+This is a supporting shared-prop refinement, not a final environment pass. A/B/C still use distinct imported environment meshes; these common props do not yet make the entire yard independently styled per variant. Check the exact commit's Godot import/runtime validation and Pages browser smoke test, then inspect the result from the normal player camera before claiming visual acceptance.
