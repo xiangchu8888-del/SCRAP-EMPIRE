@@ -4,7 +4,7 @@
 > Last audited: 2026-12-06
 > Latest documentation: rolling updates recorded in the newest dated section below
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
-> Current audited code commit: f9d5e843ba2831ddb487ddce620a4c43b9e07d44
+> Current audited code commit: e40cc0076b6538082c2875775ff32ce2473b5e74
 
 ## 1. Collaboration contract
 
@@ -420,3 +420,6 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Automated validation is required for the new `PrismMesh` and updated GDScript functions. Check Godot CI and Pages/browser visual validation for this exact code commit.
 - Stage 3 remains **in progress / not accepted**. The three environment directions still need actual in-game comparison, camera-distance inspection and user review. Character, generator, object and UI art remain prototype-level and are not being declared complete.
 - Next environment sub-items: remove remaining oversized primitive boundary/yard blocks where they read as placeholders; inspect the A/B/C mesh placement/material visibility; ensure the shared prop layer does not flatten the visual differences among A/B/C. Then prepare the three differentiated character appearance options as required by the seven-stage option-first workflow.
+
+
+- Follow-up code commit: `e40cc0076b6538082c2875775ff32ce2473b5e74` removes the oversized visible primitive boundary walls and rear sign backing that competed with/obscured the authored A/B/C building silhouettes. Invisible collision boundaries preserve the playable yard limits; the yard title is moved above the authored facade. This is a composition correction, not visual acceptance.
