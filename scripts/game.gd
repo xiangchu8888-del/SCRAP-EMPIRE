@@ -732,7 +732,7 @@ func _build_interface() -> void:
 	panel.offset_left = 18.0
 	panel.offset_top = 18.0
 	panel.offset_right = 358.0
-	panel.offset_bottom = minf(620.0, get_viewport_rect().size.y * 0.70)
+	panel.offset_bottom = minf(620.0, get_viewport().get_visible_rect().size.y * 0.70)
 	ui_root.add_child(panel)
 
 	var scroll := ScrollContainer.new()
@@ -865,9 +865,9 @@ func _build_interface() -> void:
 	prompt_label.anchor_top = 1.0
 	prompt_label.anchor_right = 0.5
 	prompt_label.anchor_bottom = 1.0
-	prompt_label.offset_left = -minf(340.0, get_viewport_rect().size.x * 0.42)
+	prompt_label.offset_left = -minf(340.0, get_viewport().get_visible_rect().size.x * 0.42)
 	prompt_label.offset_top = -76.0
-	prompt_label.offset_right = minf(340.0, get_viewport_rect().size.x * 0.42)
+	prompt_label.offset_right = minf(340.0, get_viewport().get_visible_rect().size.x * 0.42)
 	prompt_label.offset_bottom = -22.0
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_label.add_theme_font_size_override("font_size", 21)
