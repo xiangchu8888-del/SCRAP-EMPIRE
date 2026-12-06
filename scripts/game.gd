@@ -1984,8 +1984,14 @@ func _add_generator_art_pass() -> void:
 
 
 func _build_environment_style_variants() -> void:
-	# Three authored OBJ scene kits: geometry and material identity differ per direction.
-	var asset_paths := {
+	# Import complete, licensed GLB building assets as the primary environment silhouettes.
+	# The OBJ kits remain a fallback for local runs when the asset download step was skipped.
+	var glb_paths := {
+		"A": "res://assets/environment/imported/steel_warehouse_v2.glb",
+		"B": "res://assets/environment/imported/factory_hall_v1.glb",
+		"C": "res://assets/environment/imported/abandoned_warehouse_v2.glb"
+	}
+	var fallback_obj_paths := {
 		"A": "res://assets/environment/environment_a.obj",
 		"B": "res://assets/environment/environment_b.obj",
 		"C": "res://assets/environment/environment_c.obj"
@@ -1995,20 +2001,37 @@ func _build_environment_style_variants() -> void:
 		"B": "StyleEnvironment_B_Modern",
 		"C": "StyleEnvironment_C_Salvage"
 	}
+	var asset_scales := {"A": 0.30, "B": 0.25, "C": 0.32}
+	var asset_positions := {
+		"A": Vector3(0.0, 0.0, -4.5),
+		"B": Vector3(0.0, 0.0, -4.7),
+		"C": Vector3(0.0, 0.0, -4.5)
+	}
 	for style_id in ["A", "B", "C"]:
 		var root := Node3D.new()
 		root.name = str(node_names[style_id])
 		add_child(root)
 		style_environment_nodes[style_id] = root
-		var imported_mesh := load(str(asset_paths[style_id])) as Mesh
-		if imported_mesh == null:
-			push_error("Failed to load authored environment mesh: " + str(asset_paths[style_id]))
-			continue
-		var model := MeshInstance3D.new()
-		model.name = "AuthoredEnvironmentMesh_" + style_id
-		model.mesh = imported_mesh
-		model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		root.add_child(model)
+		var imported_scene := load(str(glb_paths[style_id])) as PackedScene
+		if imported_scene != null:
+			var model_root := imported_scene.instantiate() as Node3D
+			if model_root != null:
+				model_root.name = "LicensedBuildingAsset_" + style_id
+				model_root.scale = Vector3.ONE * float(asset_scales[style_id])
+				model_root.position = asset_positions[style_id]
+				root.add_child(model_root)
+			else:
+				push_error("GLB asset did not instantiate as Node3D: " + str(glb_paths[style_id]))
+		else:
+			var fallback_mesh := load(str(fallback_obj_paths[style_id])) as Mesh
+			if fallback_mesh == null:
+				push_error("Neither GLB nor fallback OBJ could be loaded for style " + style_id)
+				continue
+			var fallback_model := MeshInstance3D.new()
+			fallback_model.name = "FallbackEnvironmentMesh_" + style_id
+			fallback_model.mesh = fallback_mesh
+			fallback_model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			root.add_child(fallback_model)
 		_build_style_specific_yard_dressing(style_id, root)
 		_build_style_yard_facilities(style_id, root)
 		_build_style_scrap_clusters(style_id, root)

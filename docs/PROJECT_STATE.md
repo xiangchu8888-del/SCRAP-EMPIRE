@@ -498,3 +498,12 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - First production target: one complete A/B/C environment comparison using actual imported building assets plus a coherent supporting yard kit. Do not add more procedural decoration to disguise weak silhouettes. Do not move to character/UI art until the environment comparison is ready for owner review.
 - Current code HEAD at this audit: a12a494e5eb567ede565584c908cda72974a2144. Its Godot CI and Pages workflow both completed successfully; this is pipeline validation only, not art acceptance or proof of visual quality.
 - Stage 3 remains in progress and unaccepted.
+
+
+## 40. Stage 3 — first licensed GLB building integration
+
+- Integrated a first asset-led environment path in `scripts/game.gd`: each A/B/C variant now attempts to instantiate a complete imported GLB scene as its primary building silhouette; the prior OBJ mesh is retained only as a fallback when the external asset is absent.
+- Added pinned, CC0 1.0 source downloads to both Godot CI and Pages workflows. Assets are fetched before Godot import so they are available to the project build without relying on a local untracked copy.
+- A: Steel Warehouse v2 (25,130 triangles; scale 0.30); B: Factory Hall v1 (58,580 triangles; scale 0.25); C: Abandoned Warehouse Interior v2 (24,778 triangles; scale 0.32). These initial scale/position values are provisional and require inspection in the real camera; do not call the scene visually accepted.
+- The asset download script verifies that each file exists and is non-empty. Browser visual smoke testing and actual in-game camera inspection remain necessary. If any asset fails to import or causes an unsuitable composition/performance result, fix or replace it before asking for review.
+- Stage 3 remains in progress. The new GLB path is a first integration experiment, not final art.
