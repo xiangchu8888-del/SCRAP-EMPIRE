@@ -2,7 +2,7 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: 269629d8016ac19ab3b1c6cec764e0acfa1250a1
+> Latest documentation commit: deec960ebc8f31d53612b0a06e5389e817d23b78
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
 > Current audited code commit: 74fb237e9a908fc2fca6b1da3b92c75b41e4fd83
 
@@ -173,7 +173,13 @@ Recommended next phase:
 - Proposed (not yet final-approved) visual benchmark: stylized realism with readable mechanical forms, controlled weathering, clear material separation, distinct player/technician/warehouse roles, functional yard zones, compact HUD and contextual inspection/ledger panels.
 - The six established gameplay systems remain unchanged. Next phase: build visual reference/art benchmark around the existing generator, three roles and yard; then tune camera/UI. After visual standards, implement the missing acquisition/auction and repair/refurbishment branches in dependency order.
 
-## 13. Continuity rules for future assistant sessions
+## 13. Latest work completed — visual production guide
+
+- Added `docs/ART_DIRECTION_01.md` in commit `deec960ebc8f31d53612b0a06e5389e817d23b78`.
+- It defines a provisional stylized-industrial-realism target, palette/material language, asset tiers, diesel generator benchmark, three character role standards, yard zones, lighting/camera readability, UI visual language, effects and vertical-slice acceptance checks.
+- This guide is explicitly provisional, not a final art-style lock. Current prototype remains the implementation baseline; use the guide to evaluate and improve it rather than assuming every visual standard is already achieved.
+
+## 14. Continuity rules for future assistant sessions
 
 Before every substantial answer or development task:
 - Read this file and the latest relevant project docs/code.
