@@ -437,3 +437,15 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - These are additional low-poly prototype meshes, not final production assets and not yet visually accepted by the user.
 - Shared yard props remain common. Next inspect the perimeter fence, container/barrel/pallet group and workbench/sorting area; decide which fixtures should be independently art-directed per style while preserving functional readability.
 - Stage 3 remains in progress. Do not advance to character/UI selection until the user reviews and accepts the A/B/C yard comparison.
+
+
+## 35. Stage 3 — independently built yard facilities per visual direction
+
+- Code commit: `d11ed1be51a6a3f518a0be2b5e9b28b59d44f4ed`.
+- The previous common storage containers, barrels, pallet stack, perimeter fence, sorting station, workbench and yard lamps have been removed from the shared environment build. Each A/B/C style root now constructs its own facility arrangement instead of inheriting one generic set of props.
+- A — industrial: framed steel logistics bay with corrugated infill, heavy fabrication bench and tool rail, steel receiving skips, mast lights and braced welded perimeter.
+- B — modern: modular rack bays, color-coded processing cells, bright inspection island with overhead frame, clean material hoppers, powder-coated perimeter and compact LED area lights.
+- C — salvage: patched lean-to, mismatched timber sorting crates, reclaimed sleeper workbench, irregular rusty drums, leaning improvised perimeter and bare work lamps.
+- These layouts are low-poly authored prototype geometry. They are materially different in silhouette, arrangement and construction language, but remain subject to visual inspection and iteration; no user acceptance is implied.
+- Previous CI on commit `f1c3bfa`: Godot CI passed; Pages build was still running at last check (script import and startup smoke test passed; export/browser validation not yet complete).
+- New code commit `d11ed1b` requires its own Godot CI and Pages/browser validation. Stage 3 remains in progress; user review of the actual in-game A/B/C comparison is required before moving to character, supporting object or UI art selection.
