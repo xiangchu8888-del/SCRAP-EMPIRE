@@ -2013,6 +2013,7 @@ func _build_environment_style_variants() -> void:
 		_build_style_yard_facilities(style_id, root)
 		_build_style_scrap_clusters(style_id, root)
 		_build_style_ground_language(style_id, root)
+		_build_style_lighting_rig(style_id, root)
 		root.visible = false
 
 
@@ -2127,6 +2128,52 @@ func _build_style_ground_language(style_id: String, root: Node3D) -> void:
 				stain.scale = Vector3(1.7, 1.0, 0.58)
 			for z in [2.15, 3.50]:
 				_style_box(root, Vector3(0.0, 0.065, z), Vector3(4.8, 0.09, 0.12), Color(0.34, 0.24, 0.16), 0.12, 0.94)
+
+
+func _build_style_lighting_rig(style_id: String, root: Node3D) -> void:
+	# Local fixtures are part of each environment kit; switching styles swaps their actual light sources.
+	match style_id:
+		"A":
+			# Warm industrial pendants mounted on the steel workshop bay.
+			for x in [-3.6, 0.0, 3.6]:
+				var cable := _style_cylinder(root, Vector3(x, 3.28, -4.65), 0.025, 0.72, Color(0.16, 0.19, 0.19), 0.68, 0.58)
+				cable.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+				_style_cylinder(root, Vector3(x, 2.90, -4.65), 0.24, 0.12, Color(0.28, 0.32, 0.31), 0.72, 0.46)
+				var lamp := OmniLight3D.new()
+				lamp.name = "IndustrialPendant_" + str(x)
+				lamp.position = Vector3(x, 2.82, -4.65)
+				lamp.light_color = Color(1.0, 0.83, 0.61)
+				lamp.light_energy = 0.48
+				lamp.omni_range = 5.2
+				lamp.shadow_enabled = false
+				root.add_child(lamp)
+		"B":
+			# Cool linear LED bars emphasize the clean, evenly lit processing bay.
+			for x in [-3.2, -1.1, 1.1, 3.2]:
+				_style_box(root, Vector3(x, 3.48, -4.35), Vector3(0.10, 0.07, 2.65), Color(0.86, 0.93, 0.96), 0.18, 0.24)
+				var lamp := OmniLight3D.new()
+				lamp.name = "CleanLED_" + str(x)
+				lamp.position = Vector3(x, 3.18, -4.20)
+				lamp.light_color = Color(0.72, 0.86, 1.0)
+				lamp.light_energy = 0.34
+				lamp.omni_range = 5.8
+				lamp.shadow_enabled = false
+				root.add_child(lamp)
+		"C":
+			# Uneven amber work lamps create localized pools under the patched salvage shed.
+			for i in range(3):
+				var x := -4.0 + float(i) * 4.0
+				var post := _style_cylinder(root, Vector3(x, 2.60, -4.35), 0.045, 1.45, Color(0.25, 0.20, 0.16), 0.16, 0.94)
+				post.rotation_degrees.z = -8.0 if i == 0 else (5.0 if i == 2 else 0.0)
+				_style_cylinder(root, Vector3(x, 1.86, -4.35), 0.17, 0.12, Color(0.43, 0.29, 0.17), 0.22, 0.88)
+				var lamp := OmniLight3D.new()
+				lamp.name = "SalvageWorkLamp_" + str(i)
+				lamp.position = Vector3(x, 1.78, -4.35)
+				lamp.light_color = Color(1.0, 0.56, 0.29)
+				lamp.light_energy = 0.58
+				lamp.omni_range = 4.4
+				lamp.shadow_enabled = false
+				root.add_child(lamp)
 
 
 func _build_style_yard_facilities(style_id: String, root: Node3D) -> void:
