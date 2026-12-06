@@ -58,6 +58,9 @@ var left_leg_pivot: Node3D
 var right_leg_pivot: Node3D
 var torso_visual: Node3D
 var tool_visual: Node3D
+var art_style_label: Label
+var art_style_buttons: Dictionary = {}
+var current_art_style := "A"
 
 func _ready() -> void:
 	_load_chinese_font()
@@ -68,6 +71,7 @@ func _ready() -> void:
 	_load_game()
 	_build_interface()
 	_refresh_interface()
+	_apply_art_style("A")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _notification(what: int) -> void:
@@ -745,6 +749,25 @@ func _build_interface() -> void:
 	heading.add_theme_font_size_override("font_size", 22)
 	layout.add_child(heading)
 
+	art_style_label = Label.new()
+	art_style_label.text = "美术对比：A 真实工业风"
+	art_style_label.add_theme_font_size_override("font_size", 16)
+	layout.add_child(art_style_label)
+	var style_row := HBoxContainer.new()
+	style_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_child(style_row)
+	for style_data in [
+		{"id": "A", "caption": "A 真实工业"},
+		{"id": "B", "caption": "B 明亮现代"},
+		{"id": "C", "caption": "C 废旧粗犷"}
+	]:
+		var style_button := Button.new()
+		style_button.text = str(style_data["caption"])
+		style_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		style_button.pressed.connect(_apply_art_style.bind(str(style_data["id"])))
+		style_row.add_child(style_button)
+		art_style_buttons[str(style_data["id"])] = style_button
+
 	cash_label = Label.new()
 	layout.add_child(cash_label)
 	inventory_label = Label.new()
@@ -1170,6 +1193,140 @@ func _refresh_interface() -> void:
 	if is_instance_valid(upgrade_tool_button):
 		upgrade_tool_button.disabled = tool_level >= 3
 		upgrade_tool_button.text = "升级拆解工具（$%d）" % (120 + tool_level * 100) if tool_level < 3 else "拆解工具已满级"
+
+func _apply_art_style(style_id: String) -> void:
+	current_art_style = style_id
+	var style_names := {
+		"A": "A 真实工业风",
+		"B": "B 明亮现代工业风",
+		"C": "C 废旧粗犷工业风"
+	}
+	if is_instance_valid(art_style_label):
+		art_style_label.text = "当前美术版本：" + str(style_names.get(style_id, style_names["A"]))
+	# Capture each original material once, then derive every variant from that baseline.
+	_apply_style_to_tree(self, style_id)
+	# Re-light the same yard to make the three presentations visibly distinct.
+	var sun := _find_first_node_of_type(self, "DirectionalLight3D") as DirectionalLight3D
+	var world_node := _find_first_node_of_type(self, "WorldEnvironment") as WorldEnvironment
+	if sun != null:
+		match style_id:
+			"A":
+				sun.light_color = Color(0.94, 0.91, 0.84)
+				sun.light_energy = 1.18
+			"B":
+				sun.light_color = Color(0.82, 0.91, 1.0)
+				sun.light_energy = 1.48
+			"C":
+				sun.light_color = Color(1.0, 0.72, 0.48)
+				sun.light_energy = 1.32
+	if world_node != null and world_node.environment != null:
+		match style_id:
+			"A":
+				world_node.environment.ambient_light_color = Color(0.68, 0.68, 0.64)
+				world_node.environment.ambient_light_energy = 0.72
+			"B":
+				world_node.environment.ambient_light_color = Color(0.72, 0.82, 0.91)
+				world_node.environment.ambient_light_energy = 1.05
+			"C":
+				world_node.environment.ambient_light_color = Color(0.66, 0.49, 0.38)
+				world_node.environment.ambient_light_energy = 0.62
+	_update_art_style_ui(style_id)
+
+func _apply_style_to_tree(node: Node, style_id: String) -> void:
+	if node is MeshInstance3D:
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.material_override is StandardMaterial3D:
+			if not mesh_node.has_meta("art_style_base_material"):
+				mesh_node.set_meta("art_style_base_material", (mesh_node.material_override as StandardMaterial3D).duplicate())
+			var base_material := mesh_node.get_meta("art_style_base_material") as StandardMaterial3D
+			var styled := base_material.duplicate() as StandardMaterial3D
+			styled.albedo_color = _style_color(base_material.albedo_color, style_id)
+			match style_id:
+				"A":
+					styled.roughness = clampf(base_material.roughness + 0.08, 0.0, 1.0)
+					styled.metallic = clampf(base_material.metallic * 0.92, 0.0, 1.0)
+				"B":
+					styled.roughness = clampf(base_material.roughness - 0.12, 0.18, 1.0)
+					styled.metallic = clampf(base_material.metallic * 0.82, 0.0, 1.0)
+				"C":
+					styled.roughness = clampf(base_material.roughness + 0.16, 0.0, 1.0)
+					styled.metallic = clampf(base_material.metallic * 1.08, 0.0, 1.0)
+			mesh_node.material_override = styled
+	elif node is Label3D:
+		var label_3d := node as Label3D
+		if not label_3d.has_meta("art_style_base_modulate"):
+			label_3d.set_meta("art_style_base_modulate", label_3d.modulate)
+		label_3d.modulate = _style_color(label_3d.get_meta("art_style_base_modulate"), style_id)
+	for child in node.get_children():
+		_apply_style_to_tree(child, style_id)
+
+func _style_color(source: Color, style_id: String) -> Color:
+	var h := source.h
+	var sat := source.s
+	var val := source.v
+	match style_id:
+		"A":
+			# Natural, slightly desaturated workshop palette.
+			sat *= 0.78
+			val *= 0.90
+			if sat < 0.12:
+				val *= 0.94
+		"B":
+			# Cleaner, brighter industrial palette with cooler blue-grey bias.
+			sat = clampf(sat * 1.16, 0.0, 1.0)
+			val = clampf(val * 1.13 + 0.035, 0.0, 1.0)
+			if sat < 0.20:
+				h = lerpf(h, 0.56, 0.18)
+		"C":
+			# Weathered salvage palette: warm rust tint and deeper values.
+			sat = clampf(sat * 1.12 + 0.06, 0.0, 1.0)
+			val *= 0.78
+			if source.s < 0.28:
+				h = 0.075
+				sat = maxf(sat, 0.24)
+			else:
+				h = lerpf(h, 0.075, 0.16)
+	return Color.from_hsv(h, sat, clampf(val, 0.0, 1.0), source.a)
+
+func _find_first_node_of_type(root: Node, type_name: String) -> Node:
+	if root.get_class() == type_name:
+		return root
+	for child in root.get_children():
+		var found := _find_first_node_of_type(child, type_name)
+		if found != null:
+			return found
+	return null
+
+func _update_art_style_ui(style_id: String) -> void:
+	var panel := get_node_or_null("CanvasLayer/Control/PanelContainer") as PanelContainer
+	# The HUD is built dynamically; style the first top-level panel and all action buttons.
+	if panel != null:
+		var panel_style := StyleBoxFlat.new()
+		match style_id:
+			"A":
+				panel_style.bg_color = Color(0.12, 0.15, 0.16, 0.94)
+				panel_style.border_color = Color(0.48, 0.49, 0.44)
+				panel_style.set_border_width_all(1)
+				panel_style.set_corner_radius_all(5)
+			"B":
+				panel_style.bg_color = Color(0.88, 0.93, 0.95, 0.96)
+				panel_style.border_color = Color(0.30, 0.53, 0.65)
+				panel_style.set_border_width_all(2)
+				panel_style.set_corner_radius_all(10)
+			"C":
+				panel_style.bg_color = Color(0.16, 0.12, 0.10, 0.96)
+				panel_style.border_color = Color(0.70, 0.34, 0.18)
+				panel_style.set_border_width_all(2)
+				panel_style.set_corner_radius_all(2)
+		panel.add_theme_stylebox_override("panel", panel_style)
+	for key in art_style_buttons.keys():
+		var button := art_style_buttons[key] as Button
+		var button_style := StyleBoxFlat.new()
+		button_style.set_content_margin_all(5.0)
+		button_style.set_corner_radius_all(4 if style_id != "C" else 1)
+		button_style.bg_color = Color(0.22, 0.31, 0.34) if style_id == "A" else (Color(0.72, 0.84, 0.89) if style_id == "B" else Color(0.34, 0.20, 0.14))
+		button.add_theme_stylebox_override("normal", button_style)
+		button.add_theme_color_override("font_color", Color(0.96, 0.96, 0.91) if style_id != "B" else Color(0.10, 0.18, 0.22))
 
 func _set_move_input(direction: String, pressed: bool) -> void:
 	match direction:
