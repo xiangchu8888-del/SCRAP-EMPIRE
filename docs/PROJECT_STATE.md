@@ -2,7 +2,7 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: pending three-style in-game comparison build
+> Latest documentation commit: pending black-screen fix and validation status update
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
 > Current audited code commit: ffd778c005681af9afd3e17cdb53308ca0ed5516
 
@@ -296,3 +296,9 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Pages deployment validation strengthened in commits `360a875fe7e78d7ce5496e5011fdf1e85cb70c1e` and `8170485d513f662c73b282839130ab161e8d825e`: deployment now validates project scripts and performs a brief startup smoke test before export/publish, rejecting broken builds.
 - The earlier CI and Pages runs `47628298287` and `47628298223` showed success only because errors were not treated as failures; they are not evidence the game launched successfully. Do not cite them as successful validation of the style comparison build.
 - Next: inspect the latest combined commit's Godot CI and Pages workflow results. If they fail, read logs and repair. Only then give the user the updated playable URL. Browser-based visual verification is still not established merely by CI success.
+
+- Follow-up code commit: `718be8ab8b22c8128501b167c294df77eb0f5550`; this ensures the corrected game source is the HEAD that triggers both strengthened workflows.
+- Latest Godot CI run: `47644380091` (run #70), currently in progress when checked.
+- Latest Pages run: `47644380042` (run #61), currently in progress when checked.
+- Earlier runs were cancelled because rapid sequential commits superseded them. The only runs to judge are the latest runs for commit `718be8ab8b22c8128501b167c294df77eb0f5550`.
+- Do not give the user a new-play URL until the latest validation and deployment complete successfully.
