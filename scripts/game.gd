@@ -83,10 +83,7 @@ func _build_environment() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(30.0, 30.0)
 	floor_mesh.mesh = plane
-	var floor_material := StandardMaterial3D.new()
-	floor_material.albedo_color = Color(0.30, 0.34, 0.29)
-	floor_material.roughness = 1.0
-	floor_mesh.material_override = floor_material
+	floor_mesh.material_override = _make_concrete_ground_material()
 	add_child(floor_mesh)
 	var floor_body := StaticBody3D.new()
 	var floor_collision := CollisionShape3D.new()
@@ -122,6 +119,10 @@ func _build_environment() -> void:
 	_add_workbench(Vector3(4.85, 0.0, 0.15))
 	_add_tire_stack(Vector3(-5.0, 0.0, 1.0))
 	_add_environment_art_pass()
+	_add_warehouse_facade()
+	_add_fence_mesh_panels()
+	_add_scrap_detail_clusters()
+	_add_static_excavator(Vector3(-4.55, 0.0, -2.55))
 	_add_visual_box(Vector3(0.0, 0.48, -6.78), Vector3(3.4, 0.95, 0.10), Color(0.19, 0.28, 0.26))
 	_add_visual_box(Vector3(0.0, 0.98, -6.70), Vector3(2.9, 0.08, 0.06), Color(0.88, 0.67, 0.22))
 	var sunlight := DirectionalLight3D.new()
@@ -145,6 +146,187 @@ func _build_environment() -> void:
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world.environment = environment
 	add_child(world)
+
+
+func _make_concrete_ground_material() -> ShaderMaterial:
+	# Procedural concrete: fine aggregate, broad wear variation and restrained oil staining.
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+varying vec3 world_position;
+float hash21(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float noise21(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void vertex() {
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	vec2 p = world_position.xz;
+	float broad = noise21(p * 0.22);
+	float medium = noise21(p * 1.8);
+	float grain = noise21(p * 18.0);
+	float aggregate = noise21(p * 42.0);
+	float stain = smoothstep(0.66, 0.88, noise21(p * 0.42 + vec2(17.0, 4.0)));
+	float value = 0.78 + broad * 0.12 + medium * 0.08 + grain * 0.035 + aggregate * 0.018;
+	vec3 concrete = vec3(0.34, 0.355, 0.335) * value;
+	concrete = mix(concrete, vec3(0.105, 0.12, 0.115), stain * 0.30);
+	ALBEDO = concrete;
+	ROUGHNESS = mix(0.96, 0.78, stain * 0.65);
+	METALLIC = 0.025;
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
+
+func _add_detail_box(box_position: Vector3, box_size: Vector3, tint: Color, metallic: float = 0.25, roughness: float = 0.72) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.metallic = metallic
+	material.roughness = roughness
+	instance.material_override = material
+	instance.position = box_position
+	add_child(instance)
+	return instance
+
+func _add_warehouse_facade() -> void:
+	# Compact corrugated-steel workshop facade; placed behind the rear work lane.
+	var base := Vector3(0.0, 0.0, -7.15)
+	var wall := Color(0.22, 0.34, 0.39)
+	var dark := Color(0.105, 0.14, 0.15)
+	var steel := Color(0.48, 0.53, 0.52)
+	_add_detail_box(base + Vector3(0.0, 1.72, -0.42), Vector3(8.7, 3.45, 1.05), wall, 0.32, 0.78)
+	# Heavy corner columns and roof beams.
+	for x in [-4.28, -2.95, 2.95, 4.28]:
+		_add_detail_box(base + Vector3(x, 1.78, 0.13), Vector3(0.16, 3.55, 0.18), dark, 0.72, 0.52)
+	_add_detail_box(base + Vector3(0.0, 3.48, -0.28), Vector3(9.05, 0.18, 1.65), dark, 0.78, 0.48)
+	_add_detail_box(base + Vector3(0.0, 3.58, -0.35), Vector3(9.35, 0.10, 1.85), steel, 0.72, 0.55)
+	# Corrugation ribs on both sides of the central loading bay.
+	for x in range(-4, 5):
+		var px := float(x) * 0.42
+		if absf(px) > 1.35:
+			_add_detail_box(base + Vector3(px, 1.78, 0.125), Vector3(0.055, 3.15, 0.055), Color(0.42, 0.49, 0.50), 0.58, 0.66)
+	# Roller shutter and dark loading-bay recess.
+	_add_detail_box(base + Vector3(0.0, 1.30, 0.155), Vector3(2.55, 2.55, 0.10), Color(0.075, 0.095, 0.10), 0.18, 0.9)
+	for y in range(13):
+		_add_detail_box(base + Vector3(0.0, 0.12 + float(y) * 0.19, 0.225), Vector3(2.42, 0.035, 0.045), Color(0.39, 0.45, 0.45), 0.68, 0.58)
+	# Side service door, windows and safety trim.
+	_add_detail_box(base + Vector3(-3.48, 1.08, 0.16), Vector3(0.82, 1.95, 0.10), Color(0.14, 0.22, 0.24), 0.45, 0.68)
+	_add_detail_box(base + Vector3(3.42, 2.45, 0.17), Vector3(1.12, 0.58, 0.08), Color(0.14, 0.24, 0.28), 0.22, 0.3)
+	_add_detail_box(base + Vector3(0.0, 0.12, 0.30), Vector3(3.05, 0.12, 0.20), Color(0.78, 0.55, 0.16), 0.28, 0.68)
+	# Bolts and weathered lower kick plates.
+	for x in [-4.05, -3.0, 3.0, 4.05]:
+		for y in [0.38, 1.0, 2.8]:
+			_add_detail_box(base + Vector3(x, y, 0.245), Vector3(0.07, 0.07, 0.025), Color(0.72, 0.73, 0.67), 0.86, 0.36)
+	_add_detail_box(base + Vector3(0.0, 0.22, 0.20), Vector3(8.45, 0.28, 0.08), Color(0.28, 0.24, 0.19), 0.55, 0.84)
+	var sign := Label3D.new()
+	if chinese_font != null:
+		sign.font = chinese_font
+	sign.text = "SCRAP EMPIRE  /  回收车间"
+	sign.font_size = 27
+	sign.position = base + Vector3(0.0, 3.0, 0.245)
+	sign.modulate = Color(0.94, 0.79, 0.48)
+	sign.outline_size = 6
+	add_child(sign)
+
+func _add_fence_mesh_panels() -> void:
+	# Fill the formerly open rails with readable industrial mesh and lower impact plates.
+	for side in [-1.0, 1.0]:
+		var x := side * 6.82
+		for section in range(6):
+			var z := -5.8 + float(section) * 2.0
+			_add_detail_box(Vector3(x, 0.48, z), Vector3(0.055, 0.78, 1.82), Color(0.25, 0.30, 0.30), 0.62, 0.78)
+			for y in [0.95, 1.35, 1.75]:
+				_add_detail_box(Vector3(x - side * 0.045, y, z), Vector3(0.045, 0.035, 1.88), Color(0.52, 0.57, 0.55), 0.78, 0.48)
+			for j in range(8):
+				var rz := z - 0.82 + float(j) * 0.235
+				_add_detail_box(Vector3(x - side * 0.055, 1.30, rz), Vector3(0.035, 0.82, 0.025), Color(0.43, 0.49, 0.48), 0.78, 0.52)
+			# Diagonal braces give each bay a load-bearing industrial frame.
+			var brace := _add_detail_box(Vector3(x - side * 0.085, 1.02, z), Vector3(0.055, 1.42, 0.075), Color(0.32, 0.39, 0.39), 0.76, 0.56)
+			brace.rotation.x = deg_to_rad(0.0)
+			brace.rotation.z = deg_to_rad(27.0 if section % 2 == 0 else -27.0)
+
+func _add_scrap_detail_clusters() -> void:
+	# Replace the visual language of simple blocks with layered sheet-metal and pipe silhouettes.
+	var sheet_colors := [Color(0.30, 0.36, 0.38), Color(0.46, 0.29, 0.20), Color(0.55, 0.56, 0.51), Color(0.20, 0.27, 0.29)]
+	for cluster in [
+		Vector3(-4.55, 0.0, -1.95),
+		Vector3(4.45, 0.0, -2.10),
+		Vector3(-4.55, 0.0, 3.15)
+	]:
+		for i in range(7):
+			var size := Vector3(0.72 + float(i % 3) * 0.18, 0.10 + float(i % 2) * 0.08, 0.48 + float(i % 2) * 0.20)
+			var sheet := _add_detail_box(cluster + Vector3(float(i % 3) * 0.28 - 0.28, 0.18 + float(i / 3) * 0.20, float(i % 2) * 0.22 - 0.12), size, sheet_colors[i % sheet_colors.size()], 0.62, 0.72)
+			sheet.rotation_degrees = Vector3(float(i * 7), float(i * 31), float((i % 3) * 9 - 9))
+		# Short pipes and a discarded wheel hub create recognizable silhouettes.
+		for i in range(3):
+			var pipe := MeshInstance3D.new()
+			var pipe_mesh := CylinderMesh.new()
+			pipe_mesh.top_radius = 0.075
+			pipe_mesh.bottom_radius = 0.075
+			pipe_mesh.height = 0.92
+			pipe_mesh.radial_segments = 10
+			pipe.mesh = pipe_mesh
+			var pipe_mat := StandardMaterial3D.new()
+			pipe_mat.albedo_color = Color(0.31, 0.37, 0.38)
+			pipe_mat.metallic = 0.78
+			pipe_mat.roughness = 0.52
+			pipe.material_override = pipe_mat
+			pipe.position = cluster + Vector3(-0.45 + float(i) * 0.17, 0.34, 0.46)
+			pipe.rotation_degrees.z = 90.0
+			add_child(pipe)
+
+func _add_static_excavator(base: Vector3) -> void:
+	# Background excavator silhouette: tracks, rotating deck, glazed cab, boom and bucket.
+	var track_mat := Color(0.12, 0.15, 0.16)
+	var yellow := Color(0.78, 0.48, 0.12)
+	var glass := Color(0.12, 0.24, 0.29)
+	for side in [-1.0, 1.0]:
+		var track := _add_detail_box(base + Vector3(side * 0.46, 0.28, 0.0), Vector3(0.30, 0.48, 1.72), track_mat, 0.22, 0.96)
+		for z in [-0.62, -0.30, 0.02, 0.34, 0.66]:
+			var roller := MeshInstance3D.new()
+			var roller_mesh := CylinderMesh.new()
+			roller_mesh.top_radius = 0.15
+			roller_mesh.bottom_radius = 0.15
+			roller_mesh.height = 0.34
+			roller_mesh.radial_segments = 12
+			roller.mesh = roller_mesh
+			var roller_mat := StandardMaterial3D.new()
+			roller_mat.albedo_color = Color(0.36, 0.39, 0.38)
+			roller_mat.metallic = 0.72
+			roller_mat.roughness = 0.6
+			roller.material_override = roller_mat
+			roller.position = base + Vector3(side * 0.46, 0.29, z)
+			roller.rotation_degrees.x = 90.0
+			add_child(roller)
+	_add_detail_box(base + Vector3(0.0, 0.72, 0.0), Vector3(1.34, 0.36, 1.35), Color(0.19, 0.23, 0.23), 0.72, 0.58)
+	_add_detail_box(base + Vector3(0.0, 1.08, -0.28), Vector3(0.92, 0.38, 0.92), yellow, 0.32, 0.7)
+	_add_detail_box(base + Vector3(0.30, 1.68, -0.34), Vector3(0.76, 1.02, 0.74), yellow, 0.28, 0.66)
+	_add_detail_box(base + Vector3(0.30, 1.72, 0.045), Vector3(0.60, 0.76, 0.045), glass, 0.18, 0.24)
+	_add_detail_box(base + Vector3(0.30, 1.72, -0.73), Vector3(0.60, 0.76, 0.045), glass, 0.18, 0.24)
+	_add_detail_box(base + Vector3(0.0, 1.18, 0.68), Vector3(0.50, 0.24, 0.26), Color(0.15, 0.19, 0.20), 0.72, 0.54)
+	var boom_a := _add_detail_box(base + Vector3(-0.42, 2.05, -0.72), Vector3(0.30, 2.10, 0.38), yellow, 0.35, 0.62)
+	boom_a.rotation.z = deg_to_rad(-34.0)
+	var boom_b := _add_detail_box(base + Vector3(-1.12, 2.52, -1.55), Vector3(0.22, 1.48, 0.28), Color(0.72, 0.43, 0.11), 0.38, 0.64)
+	boom_b.rotation.z = deg_to_rad(42.0)
+	_add_detail_box(base + Vector3(-1.63, 1.94, -2.02), Vector3(0.54, 0.18, 0.48), Color(0.16, 0.19, 0.19), 0.72, 0.68)
+	# Hydraulic cylinders and hoses.
+	for offset in [Vector3(-0.34, 1.82, -0.68), Vector3(-0.88, 2.26, -1.30)]:
+		var ram := _add_detail_box(base + offset, Vector3(0.075, 0.88, 0.075), Color(0.67, 0.70, 0.66), 0.86, 0.34)
+		ram.rotation.z = deg_to_rad(-28.0)
+	_add_detail_box(base + Vector3(-0.08, 1.46, -0.78), Vector3(0.10, 0.48, 0.10), Color(0.14, 0.18, 0.18), 0.15, 0.9)
 
 func _add_scrap_pile(center: Vector3, scale_factor: float) -> void:
 	var colors := [Color(0.38, 0.43, 0.43), Color(0.55, 0.38, 0.24), Color(0.24, 0.31, 0.32), Color(0.62, 0.57, 0.39)]
