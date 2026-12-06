@@ -83,17 +83,34 @@ const path = require("path");
     const reviewDir = path.join(root, "visual-review");
     fs.mkdirSync(reviewDir, { recursive: true });
     const styleButtons = [
-      { id: "a", x: 82, y: 100 },
-      { id: "b", x: 188, y: 100 },
-      { id: "c", x: 294, y: 100 }
+      { id: "a", x: 55, y: 130 },
+      { id: "b", x: 165, y: 130 },
+      { id: "c", x: 277, y: 130 }
     ];
+    const reviewCaptures = [];
     for (const style of styleButtons) {
-      await page.mouse.click(
-        canvasBounds.x + canvasBounds.width * (style.x / 1280),
-        canvasBounds.y + canvasBounds.height * (style.y / 720)
-      );
-      await page.waitForTimeout(1400);
-      await page.screenshot({ path: path.join(reviewDir, `style-${style.id}.png`) });
+      const clickX = canvasBounds.x + canvasBounds.width * (style.x / 1280);
+      const clickY = canvasBounds.y + canvasBounds.height * (style.y / 720);
+      await page.mouse.click(clickX, clickY);
+      await page.waitForTimeout(1200);
+      const capture = await page.screenshot({ type: "png" });
+      fs.writeFileSync(path.join(reviewDir, `style-${style.id}.png`), capture);
+      reviewCaptures.push(capture);
+      console.log(`Captured style ${style.id.toUpperCase()} after click at ${Math.round(clickX)},${Math.round(clickY)}`);
+    }
+    const thumbnails = await Promise.all(reviewCaptures.map((capture) =>
+      sharp(capture).resize(120, 75).removeAlpha().raw().toBuffer()
+    ));
+    const meanPixelDifference = (a, b) => {
+      let difference = 0;
+      for (let i = 0; i < a.length; i++) difference += Math.abs(a[i] - b[i]);
+      return difference / a.length;
+    };
+    const diffAB = meanPixelDifference(thumbnails[0], thumbnails[1]);
+    const diffAC = meanPixelDifference(thumbnails[0], thumbnails[2]);
+    console.log(`A/B/C screenshot mean pixel differences: AB=${diffAB.toFixed(3)}, AC=${diffAC.toFixed(3)}`);
+    if (diffAB < 0.15 || diffAC < 0.15) {
+      throw new Error("A/B/C selector did not produce distinct in-game environment screenshots");
     }
     fs.writeFileSync(path.join(reviewDir, "index.html"), `<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

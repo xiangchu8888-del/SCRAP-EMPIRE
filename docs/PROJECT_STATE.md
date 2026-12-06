@@ -543,3 +543,6 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 
 
 - Godot 4.4.1 headless GLTF import emits a known editor-preview error `ERROR: Parameter "t" is null.` from the dummy renderer when generating scene thumbnails; this is documented in Godot issue #108994 and is not an asset parse failure. CI now filters only that exact known message while continuing to fail on all other script, parse and engine errors. The imported GLBs are still tested by runtime startup and Web export.
+
+
+- Browser review correction: the first screenshot automation clicked slightly above the style-button row, so all three saved screenshots showed style A despite the browser smoke test passing. The click targets are now moved into the measured button row, and the test compares A/B/C screenshot pixels and fails if the variants are not visibly distinct. Do not present the earlier gallery as a valid comparison; replace it only after this check passes.
