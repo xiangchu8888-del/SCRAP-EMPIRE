@@ -27,9 +27,9 @@ for (const extension of document.getRoot().listExtensionsUsed()) {
 const root = document.getRoot();
 const unsupportedRequired = root.listExtensionsRequired()
   .map((extension) => extension.extensionName)
-  .filter((name) => name !== 'KHR_materials_pbrSpecularGlossiness');
+  .filter((name) => !['KHR_materials_pbrSpecularGlossiness', 'KHR_texture_basisu'].includes(name));
 if (unsupportedRequired.length) {
-  throw new Error(`Unconverted required glTF extensions: ${unsupportedRequired.join(', ')}`);
+  throw new Error(`Unconverted required glTF extensions before KTX2 conversion: ${unsupportedRequired.join(', ')}`);
 }
 
 await io.write(output, document);
