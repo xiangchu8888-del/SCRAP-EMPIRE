@@ -1,0 +1,184 @@
+newmtl steel_wall
+Kd 0.27 0.32 0.34
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.78
+Pm 0.78
+
+newmtl dark_steel
+Kd 0.1 0.14 0.16
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.62
+Pm 0.82
+
+newmtl steel
+Kd 0.52 0.58 0.57
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.48
+Pm 0.82
+
+newmtl shutter
+Kd 0.35 0.41 0.42
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.65
+Pm 0.72
+
+newmtl safety_yellow
+Kd 0.92 0.62 0.12
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.56
+Pm 0.24
+
+newmtl spool_dark
+Kd 0.16 0.19 0.19
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.82
+Pm 0.45
+
+newmtl copper
+Kd 0.68 0.31 0.13
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.48
+Pm 0.72
+
+newmtl white_panel
+Kd 0.82 0.87 0.86
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.4
+Pm 0.15
+
+newmtl blue_steel
+Kd 0.16 0.36 0.48
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.36
+Pm 0.58
+
+newmtl glass
+Kd 0.32 0.62 0.7
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.18
+Pm 0.08
+
+newmtl white_trim
+Kd 0.93 0.95 0.91
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.3
+Pm 0.18
+
+newmtl blue_bin
+Kd 0.1 0.34 0.54
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.55
+Pm 0.28
+
+newmtl orange_bin
+Kd 0.9 0.43 0.12
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.56
+Pm 0.2
+
+newmtl green_bin
+Kd 0.2 0.52 0.37
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.56
+Pm 0.2
+
+newmtl grey_bin
+Kd 0.43 0.48 0.5
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.6
+Pm 0.25
+
+newmtl roller
+Kd 0.56 0.62 0.62
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.32
+Pm 0.72
+
+newmtl rust_sheet
+Kd 0.4 0.19 0.12
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.95
+Pm 0.55
+
+newmtl old_wood
+Kd 0.29 0.2 0.13
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.9
+Pm 0
+
+newmtl rust_steel
+Kd 0.27 0.17 0.12
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.94
+Pm 0.58
+
+newmtl patched_sheet
+Kd 0.48 0.29 0.17
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.92
+Pm 0.46
+
+newmtl old_steel
+Kd 0.32 0.31 0.27
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.86
+Pm 0.7
+
+newmtl pipe
+Kd 0.18 0.22 0.23
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.65
+Pm 0.8
+
+newmtl rust_drum
+Kd 0.5 0.2 0.12
+Ks 0.25 0.25 0.25
+Ns 80
+d 1
+Pr 0.9
+Pm 0.38
+
