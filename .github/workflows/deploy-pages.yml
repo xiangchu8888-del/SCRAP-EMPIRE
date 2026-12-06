@@ -42,7 +42,7 @@ jobs:
         run: |
           output="$(godot --headless --editor --path . --quit 2>&1)" || { printf '%s\\n' "$output"; exit 1; }
           printf '%s\\n' "$output"
-          if printf '%s\\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:'; then
+          if printf '%s\\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' | grep -v 'ERROR: Parameter "t" is null\\.'; then
             echo "Godot reported script or project errors; refusing to publish a broken build."
             exit 1
           fi
@@ -50,7 +50,7 @@ jobs:
         run: |
           output="$(godot --headless --path . --quit-after 3 2>&1)" || { printf '%s\\n' "$output"; exit 1; }
           printf '%s\\n' "$output"
-          if printf '%s\\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:'; then
+          if printf '%s\\n' "$output" | grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' | grep -v 'ERROR: Parameter "t" is null\\.'; then
             echo "Godot runtime reported errors; refusing to publish a broken build."
             exit 1
           fi

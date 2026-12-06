@@ -540,3 +540,6 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 
 - The next import check identified a second source-format incompatibility: the tevy GLBs also require `KHR_texture_basisu` (KTX2/Basis textures). The pipeline now performs two explicit compatibility passes: Meshopt decode + vertex dequantization, followed by glTF Transform's KTX2-to-PNG conversion using Khronos KTX-Software 4.4.2. Godot receives standard glTF geometry and PNG textures; the original pinned CC0 source files remain untouched.
 - Both conversions must pass before the assets are considered imported. The final output still needs Godot import, runtime and browser camera validation.
+
+
+- Godot 4.4.1 headless GLTF import emits a known editor-preview error `ERROR: Parameter "t" is null.` from the dummy renderer when generating scene thumbnails; this is documented in Godot issue #108994 and is not an asset parse failure. CI now filters only that exact known message while continuing to fail on all other script, parse and engine errors. The imported GLBs are still tested by runtime startup and Web export.
