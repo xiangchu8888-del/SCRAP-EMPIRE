@@ -522,3 +522,6 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Both Godot CI and Pages now set up Node.js before fetching/converting the three pinned CC0 models. The conversion fails closed if any unconverted required glTF extension remains.
 - This is an import-compatibility fix, not a visual acceptance claim. Next verify the three models import without errors, run the actual browser build, and inspect the three in-game environment variants.
 - Stage 3 remains in progress and unaccepted.
+
+
+- CI correction: the npm registry does not publish the guessed `meshoptimizer@1.4.0` version. The preprocessing dependency is now installed from the current published `meshoptimizer` release rather than using that invalid version pin. The glTF Transform packages remain pinned to 4.2.1.

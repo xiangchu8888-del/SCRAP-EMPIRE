@@ -11,7 +11,7 @@ npm install --prefix "$TOOL_DIR" --no-save --no-audit --no-fund \
   @gltf-transform/core@4.2.1 \
   @gltf-transform/extensions@4.2.1 \
   @gltf-transform/functions@4.2.1 \
-  meshoptimizer@1.4.0
+  meshoptimizer
 cp scripts/prepare_gltf_for_godot.mjs "$TOOL_DIR/prepare.mjs"
 
 fetch_and_prepare() {
