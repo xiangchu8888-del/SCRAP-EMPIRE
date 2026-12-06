@@ -285,3 +285,14 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - This is a first in-game art-direction comparison pass, not a final production art lock. The procedural geometry and placeholder characters remain unchanged in shape; the comparison primarily changes material palette/PBR response, lighting and HUD treatment.
 - Godot CI run `47628264093` and Pages deployment run `47628264137` were created for the code commit and were still running at the time this entry was prepared. Do not claim validation/deployment success until checked.
 - Next: check both workflows; fix any parse/runtime/export errors. Once deployed, ask the user to compare A/B/C in the same playable build. Record the selected/fused style as the Stage 3 art baseline, then continue with separate environment, machine, character, prop and UI sample refinements. Do not jump to Stage 4 until Stage 3 visual baseline is accepted.
+
+
+## 23. Blank web build diagnosis and startup/CI repair
+
+- User supplied a screenshot of the published Pages build showing only a dark blank canvas. This was a real startup failure; the user was not asked to troubleshoot.
+- Investigation of Godot CI run `47628298287` logs revealed three script parse errors in `scripts/game.gd`: calls to nonexistent `get_viewport_rect()` at lines 735, 868 and 870. The CI job had misleadingly concluded success because Godot returned exit code 0 despite printing script parse errors.
+- Root cause fixed in commit `2d446b50216cfd2cd7bf7b713d8cdca62588afa7`: replaced those calls with `get_viewport().get_visible_rect().size`.
+- CI strengthened in commits `a6890f9bbf7c247a4047c1ad4689fbdbe9a4f23e` and `e16ab06309523bb1ef796041f3e7e67fc0140403`: both editor import and brief runtime smoke test now inspect Godot output for script/parse/project errors and fail the workflow if any are present.
+- Pages deployment validation strengthened in commits `360a875fe7e78d7ce5496e5011fdf1e85cb70c1e` and `8170485d513f662c73b282839130ab161e8d825e`: deployment now validates project scripts and performs a brief startup smoke test before export/publish, rejecting broken builds.
+- The earlier CI and Pages runs `47628298287` and `47628298223` showed success only because errors were not treated as failures; they are not evidence the game launched successfully. Do not cite them as successful validation of the style comparison build.
+- Next: inspect the latest combined commit's Godot CI and Pages workflow results. If they fail, read logs and repair. Only then give the user the updated playable URL. Browser-based visual verification is still not established merely by CI success.
