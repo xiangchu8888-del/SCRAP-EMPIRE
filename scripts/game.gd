@@ -651,30 +651,59 @@ func _add_module_details(parent: Node3D, module_id: String, module_size: Vector3
 	var steel := Color(0.68, 0.72, 0.70)
 	match module_id:
 		"cover":
+			# Pressed service-panel ribs, rolled edges and visible fasteners.
 			for i in range(5):
 				_add_module_detail_box(parent, Vector3(0.0, -0.28 + i * 0.13, module_size.z * 0.5 + 0.012), Vector3(0.92, 0.035, 0.025), dark)
 			_add_module_detail_box(parent, Vector3(-0.62, 0.0, module_size.z * 0.5 + 0.02), Vector3(0.08, 0.62, 0.035), steel)
+			for x in [-0.68, 0.68]:
+				for y in [-0.34, 0.34]:
+					_add_module_detail_cylinder(parent, Vector3(x, y, module_size.z * 0.5 + 0.045), 0.035, 0.025, steel, 12, 90.0)
 		"engine":
-			for x in [-0.36, 0.36]:
-				for z in [-0.28, 0.28]:
-					_add_module_detail_box(parent, Vector3(x, module_size.y * 0.5 + 0.025, z), Vector3(0.10, 0.06, 0.10), steel)
+			# Three recognizable cylinder-head caps rise above the cast block.
+			for x in [-0.30, 0.0, 0.30]:
+				_add_module_detail_cylinder(parent, Vector3(x, module_size.y * 0.5 + 0.035, -0.02), 0.115, 0.12, Color(0.42, 0.46, 0.46), 16, 0.0)
+				for fin in range(3):
+					_add_module_detail_cylinder(parent, Vector3(x, module_size.y * 0.5 + 0.09 + float(fin) * 0.035, -0.02), 0.13, 0.018, steel, 16, 0.0)
+			# Deep cast-metal cooling ribs on both visible sides.
+			for side in [-1.0, 1.0]:
+				for fin in range(5):
+					_add_module_detail_box(parent, Vector3(side * (module_size.x * 0.5 + 0.018), -0.20 + float(fin) * 0.095, 0.0), Vector3(0.045, 0.045, 0.60), dark)
 			_add_module_detail_box(parent, Vector3(0.0, -module_size.y * 0.5 - 0.04, 0.0), Vector3(0.72, 0.08, 0.56), dark)
+			_add_module_detail_cylinder(parent, Vector3(0.0, 0.02, module_size.z * 0.5 + 0.055), 0.16, 0.10, Color(0.25, 0.30, 0.31), 20, 90.0)
 		"alternator":
-			var hub := MeshInstance3D.new()
-			var hub_mesh := CylinderMesh.new()
-			hub_mesh.top_radius = 0.13
-			hub_mesh.bottom_radius = 0.13
-			hub_mesh.height = 0.12
-			hub.mesh = hub_mesh
-			hub.position = Vector3(0.0, 0.0, module_size.z * 0.5 + 0.04)
-			hub.rotation_degrees.x = 90.0
-			var hub_material := StandardMaterial3D.new()
-			hub_material.albedo_color = steel
-			hub.material_override = hub_material
-			parent.add_child(hub)
+			# Rounded alternator casing, end bell, shaft and exposed copper winding bands.
+			_add_module_detail_cylinder(parent, Vector3.ZERO, 0.205, 0.50, Color(0.25, 0.30, 0.32), 20, 90.0)
+			_add_module_detail_cylinder(parent, Vector3(0.0, 0.0, module_size.z * 0.5 + 0.045), 0.16, 0.10, steel, 20, 90.0)
+			_add_module_detail_cylinder(parent, Vector3(0.0, 0.0, module_size.z * 0.5 + 0.105), 0.075, 0.12, Color(0.72, 0.48, 0.24), 16, 90.0)
+			for ring in range(4):
+				_add_module_detail_cylinder(parent, Vector3(0.0, 0.0, -0.16 + float(ring) * 0.105), 0.218, 0.025, Color(0.70, 0.34, 0.16), 20, 90.0)
 		"radiator":
-			for i in range(7):
-				_add_module_detail_box(parent, Vector3(-module_size.x * 0.38 + i * module_size.x * 0.126, 0.0, module_size.z * 0.5 + 0.018), Vector3(0.025, 0.48, 0.035), dark)
+			# Dense aluminium cooling fins with top/bottom tanks and side rails.
+			for i in range(13):
+				var fin_x := -module_size.x * 0.43 + float(i) * module_size.x * 0.071
+				_add_module_detail_box(parent, Vector3(fin_x, 0.0, module_size.z * 0.5 + 0.018), Vector3(0.018, 0.53, 0.035), dark)
+			_add_module_detail_box(parent, Vector3(0.0, module_size.y * 0.5 - 0.045, module_size.z * 0.5 + 0.035), Vector3(module_size.x * 0.92, 0.07, 0.07), Color(0.70, 0.76, 0.76))
+			_add_module_detail_box(parent, Vector3(0.0, -module_size.y * 0.5 + 0.045, module_size.z * 0.5 + 0.035), Vector3(module_size.x * 0.92, 0.07, 0.07), Color(0.70, 0.76, 0.76))
+			for x in [-module_size.x * 0.48, module_size.x * 0.48]:
+				_add_module_detail_box(parent, Vector3(x, 0.0, module_size.z * 0.5 + 0.045), Vector3(0.045, module_size.y * 0.94, 0.075), steel)
+
+func _add_module_detail_cylinder(parent: Node3D, local_position: Vector3, radius: float, depth: float, tint: Color, segments: int = 16, rotation_x: float = 0.0) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = depth
+	mesh.radial_segments = segments
+	instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.metallic = 0.72
+	material.roughness = 0.48
+	instance.material_override = material
+	instance.position = local_position
+	instance.rotation_degrees.x = rotation_x
+	parent.add_child(instance)
+	return instance
 
 
 func _add_visual_box(box_position: Vector3, box_size: Vector3, box_color: Color) -> void:
