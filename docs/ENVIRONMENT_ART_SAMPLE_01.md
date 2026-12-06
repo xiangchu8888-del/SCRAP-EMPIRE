@@ -133,3 +133,14 @@ Code commit `56a0120b64eb9ca5627c35d0087c19fe244ee86c` removes the three generic
 ## 2026-12-06 — A/B/C ground and apron treatment
 
 Code commit `9764a966b023d974a3702e31b33d43753baafca5` removes the generic shared floor-edge markings and central grey decal. Each style root now creates its own floor language: A has steel deck plates, joints, fasteners and restrained hazard stripes; B has a bright process apron with blue aisle borders and white crossing marks; C has mismatched reclaimed plates, oil stains and timber runners. Only visual meshes changed; the shared floor collision and gameplay boundaries remain untouched. These are still low-poly prototype details awaiting in-game review.
+
+
+## 2026-12-06 — Independent lighting fixture correction
+
+Code commit `6e520923542146a4885ae2f755ca7a1a05209ac3` corrects fixture geometry after a coordinate/orientation review:
+
+- A pendant cables now hang vertically below the roof truss (the prior 90-degree rotation incorrectly laid the cylinder along the depth axis); warm diffuser faces are visibly emissive.
+- B linear LED bars are lowered into the hall instead of intersecting the roofline, with a cool emissive strip.
+- C work lamps are mounted on full-height posts below the patched shed roofline, with amber emissive diffusers and matching local light sources.
+
+This is a placement/readability correction, not a claim of final lighting quality. Validate import, browser rendering and actual camera composition before acceptance.
