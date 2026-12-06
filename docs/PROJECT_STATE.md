@@ -423,3 +423,17 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 
 
 - Follow-up code commit: `e40cc0076b6538082c2875775ff32ce2473b5e74` removes the oversized visible primitive boundary walls and rear sign backing that competed with/obscured the authored A/B/C building silhouettes. Invisible collision boundaries preserve the playable yard limits; the yard title is moved above the authored facade. This is a composition correction, not visual acceptance.
+
+
+## 34. Latest Stage 3 work — per-style foreground yard treatment and validation
+
+- Latest verified code base before this pass: `d34e0ddfacfa4da187cabc2daded7030da6db9d0`.
+- Godot CI run `47654365092` completed successfully: project import/parse and brief headless startup passed.
+- Pages run `47654365083` completed successfully: Web export, real-browser visual smoke test and GitHub Pages deployment all passed.
+- Continued Stage 3 by extending the A/B/C scene roots into the foreground work area:
+  - A: recessed steel service trench with grate bars and pipe cradles.
+  - B: clean process/pedestrian lane markings with modular raised zone curbs.
+  - C: fractured reclaimed ground slabs and rough tire-rut forms.
+- These are additional low-poly prototype meshes, not final production assets and not yet visually accepted by the user.
+- Shared yard props remain common. Next inspect the perimeter fence, container/barrel/pallet group and workbench/sorting area; decide which fixtures should be independently art-directed per style while preserving functional readability.
+- Stage 3 remains in progress. Do not advance to character/UI selection until the user reviews and accepts the A/B/C yard comparison.
