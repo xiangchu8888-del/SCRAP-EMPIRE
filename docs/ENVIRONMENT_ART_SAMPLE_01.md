@@ -128,3 +128,8 @@ These are low-poly prototype meshes, not final production assets. The purpose is
 ## 2026-12-06 — Style-specific salvage clusters
 
 Code commit `56a0120b64eb9ca5627c35d0087c19fe244ee86c` removes the three generic shared scrap piles. The A/B/C scene roots now contain different foreground salvage groupings: A has orderly steel offcuts, B has clean color-separated material bundles on a receiving pallet, and C has irregular crushed sheet and bent pipe. The distinction is in arrangement, silhouette and material-handling language, not a simple tint change. These remain low-poly prototype assets pending in-game review.
+
+
+## 2026-12-06 — A/B/C ground and apron treatment
+
+Code commit `9764a966b023d974a3702e31b33d43753baafca5` removes the generic shared floor-edge markings and central grey decal. Each style root now creates its own floor language: A has steel deck plates, joints, fasteners and restrained hazard stripes; B has a bright process apron with blue aisle borders and white crossing marks; C has mismatched reclaimed plates, oil stains and timber runners. Only visual meshes changed; the shared floor collision and gameplay boundaries remain untouched. These are still low-poly prototype details awaiting in-game review.
