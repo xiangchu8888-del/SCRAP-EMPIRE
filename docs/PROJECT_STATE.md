@@ -396,3 +396,17 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
   - These details are attached to their removable module nodes so existing selection/removal logic remains intact.
 - This is a focused procedural geometry improvement, not a final production model and not yet proof that the overall yard, characters and UI meet the reference board. The next art work must replace the remaining primitive-heavy hero/environment/character silhouettes with authored, coherent model assets and distinct style treatments; compare in the actual browser build before calling the result accepted.
 - Godot CI run `47651361636` and Web deploy run `47651361556` were created for code commit `c0ac063`; both were in progress when this entry was added. Web deploy includes browser visual smoke test. Check latest HEAD runs after this documentation update; do not claim success until complete.
+
+
+
+## 32. Stage 3 correction — authored mesh environment kits
+
+- User confirmed that the previous A/B/C output was still simple blocks and not acceptable. The failure was accepted; the art task is not complete, and the project must stay in Stage 3.
+- Replaced the previous primitive-only A/B/C environment option roots with three separate imported Wavefront OBJ mesh kits and matching MTL material libraries:
+  - **A — Real industrial:** corrugated workshop wall, exposed steel columns and roof trusses, detailed shutter slats, safety stripe, cable spools and stacked steel stock.
+  - **B — Bright modern:** glazed modular hall, segmented arched roof ribs, clean blue structural steel, four color-coded material cells and a roller conveyor.
+  - **C — Rough salvage:** uneven corrugated sheet lean-to, irregular leaning supports and patched roof sheets, mixed bent scrap/pipe stock and rust drums.
+- Added assets under `assets/environment/environment_{a,b,c}.obj` and matching `.mtl` files. The runtime A/B/C selector now loads and toggles the corresponding imported mesh kit. The older generic warehouse facade, extra fence infill, primitive scrap clusters and static excavator calls were removed from the common environment build to reduce duplicated primitive-heavy dressing. Shared gameplay interactions, generator module logic, economy and controls were not changed.
+- Code commit: `05f14bc9dd946afbda5ae32af7c8ba32478a5931`. OBJ geometry/material assignment corrections were committed in the subsequent asset commits; check latest main HEAD and Actions, not only this intermediate code commit.
+- This is a stronger environment mesh prototype, but it is **not yet a final production art pass** and must not be described as approved. Automated Godot import and browser visual validation are still required; after deployment, inspect the real game result against the reference target. The user must review the actual result before moving to character art options.
+- Do not advance to generator redesign or character/UI art selection as a detour. The current art task is the three whole-yard visual directions. Once environment quality is accepted, continue Stage 3 with the three character options, then supporting objects and UI, keeping the seven-stage route intact.
