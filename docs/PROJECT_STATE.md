@@ -546,3 +546,6 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 
 
 - Browser review correction: the first screenshot automation clicked slightly above the style-button row, so all three saved screenshots showed style A despite the browser smoke test passing. The click targets are now moved into the measured button row, and the test compares A/B/C screenshot pixels and fails if the variants are not visibly distinct. Do not present the earlier gallery as a valid comparison; replace it only after this check passes.
+
+
+- In-game A/B/C browser capture is now verified: the screenshot test records large visual differences (A↔B mean pixel difference 51.459; A↔C 27.705 on normalized thumbnails). The B factory read too close to clipped white because of combined sun/ambient energy and bright material values. Its directional light, ambient fill, cool concrete albedo and material-value lift have been reduced to retain a bright modern facility while restoring surface detail and contrast. Re-run browser captures before showing this lighting adjustment as final.

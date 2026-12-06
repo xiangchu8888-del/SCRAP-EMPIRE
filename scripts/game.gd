@@ -159,7 +159,7 @@ void fragment() {
 	vec3 base_color = vec3(0.34, 0.355, 0.335);
 	float stain_amount = 0.30;
 	if (surface_style == 1) {
-		base_color = vec3(0.48, 0.50, 0.48);
+		base_color = vec3(0.42, 0.45, 0.47);
 		stain_amount = 0.16;
 	} else if (surface_style == 2) {
 		base_color = vec3(0.29, 0.285, 0.255);
@@ -1579,7 +1579,7 @@ func _apply_art_style(style_id: String) -> void:
 				sun.light_energy = 1.18
 			"B":
 				sun.light_color = Color(0.82, 0.91, 1.0)
-				sun.light_energy = 1.48
+				sun.light_energy = 1.08
 			"C":
 				sun.light_color = Color(1.0, 0.72, 0.48)
 				sun.light_energy = 1.32
@@ -1590,7 +1590,7 @@ func _apply_art_style(style_id: String) -> void:
 				world_node.environment.ambient_light_energy = 0.72
 			"B":
 				world_node.environment.ambient_light_color = Color(0.72, 0.82, 0.91)
-				world_node.environment.ambient_light_energy = 1.05
+				world_node.environment.ambient_light_energy = 0.72
 			"C":
 				world_node.environment.ambient_light_color = Color(0.66, 0.49, 0.38)
 				world_node.environment.ambient_light_energy = 0.62
@@ -1642,7 +1642,7 @@ func _style_color(source: Color, style_id: String) -> Color:
 		"B":
 			# Cleaner, brighter industrial palette with cooler blue-grey bias.
 			sat = clampf(sat * 1.16, 0.0, 1.0)
-			val = clampf(val * 1.13 + 0.035, 0.0, 1.0)
+			val = clampf(val * 1.05 + 0.015, 0.0, 1.0)
 			if sat < 0.20:
 				h = lerpf(h, 0.56, 0.18)
 		"C":
