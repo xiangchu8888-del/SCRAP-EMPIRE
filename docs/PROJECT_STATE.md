@@ -351,3 +351,13 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Added `docs/ENVIRONMENT_ART_SAMPLE_01.md` in commit `d7fda701eedc3ca96883ad84d68e86ec5811f746`. It records the reference-derived environment target, implemented first pass, the three ground treatments, production rules and acceptance checklist. The assets remain procedural prototype geometry, not final photorealistic production assets. The user's visual acceptance is pending.
 - The latest workflows triggered by these commits were still queued/in progress when this entry was written: code commit `953afc83557732fec95d1111a0ff05cfbb21cd51` has Godot CI `47647566297`, Pages deploy `47647566219`, Pages build `47647565855`; documentation HEAD `d7fda701eedc3ca96883ad84d68e86ec5811f746` has Godot CI `47647594959`, Pages deploy `47647594911`, Pages build `47647594119`. Check only the latest HEAD runs after this state update; earlier runs may be cancelled by subsequent pushes.
 - Next: validate the latest HEAD, inspect actual errors and repair. Once Pages browser visual test passes and deployment succeeds, ask the user to review the real in-game environment. Do not claim final art acceptance from headless CI. Continue with the next Stage 3 sub-item only after the environment pass is reviewed; prepare three distinct character-art options next. Preserve all six gameplay systems and the rest of the seven-stage route.
+
+
+## 28. Follow-up CI repair after environment art sample
+
+- User shared Actions screenshot showing Godot CI #85 and Web deploy #76 failed on commit `dfcaba5`; Pages build #84 succeeded but does not validate the Godot project.
+- Retrieved both failing job logs. The first duplicate-function fix was incomplete and exposed additional compile errors:
+  1. `_add_fence_mesh_panels()`: GDScript could not infer the type of local `x` derived from a Variant loop variable.
+  2. `_add_module_details()`: its five calls still referenced the environment helper `_add_detail_box(Vector3, Vector3, Color, ...)` rather than the new local-parent helper `_add_module_detail_box(Node3D, Vector3, Vector3, Color)`.
+- Fixed both in commit `98cf19a3901c5a025b8ae3f6d56337ab9248111f`: explicitly type fence coordinate as float and redirect all five module-detail calls to the correctly typed helper.
+- This is a code repair only; no art direction or gameplay scope change. Await new Godot CI, web deploy and Pages build for commit `98cf19a`. Do not announce the environment sample as ready until the latest Godot CI and web deployment succeed and browser visual verification is completed.
