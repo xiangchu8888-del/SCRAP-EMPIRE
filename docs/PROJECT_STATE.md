@@ -369,3 +369,15 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - Inspected deploy job `146078640216` logs. Godot import/startup/export all succeeded. The only failure was `tests/web_visual_smoke.cjs:75`: Playwright `locator.screenshot()` timed out waiting for the continuously repainting WebGL canvas to become visually stable.
 - Repaired the browser test in commit `53ed3ab7399dcdda35f4b83fd36788012119bac8`: capture the viewport with `page.screenshot()` (which does not require a stable canvas node), then crop to the canvas bounding box with Sharp before running the existing pixel/color analysis. Added an explicit visible-canvas-bounds check.
 - No gameplay or art assets changed in this repair. The latest commit must pass Godot CI, Web deploy including the browser visual test, and Pages build/deploy before asking the user to review the new environment art.
+
+
+## 30. Three distinct environment geometry options — implementation underway
+
+- User approved continuing the established seven-stage workflow after reviewing the deployed A-style environment screenshot. Current work remains Stage 3 (art style), environment sub-item; do not advance to character or UI art selection until the environment options can be compared and the user selects a direction.
+- Re-read the current project state, latest main-branch commit and `scripts/game.gd`. Confirmed that the previous A/B/C selector mostly changed material colors, roughness, lighting and ground shader on the same geometry. This did not provide three genuinely different environment art samples.
+- Added separate, mutually exclusive procedural environment geometry groups in code commit `9c08ddffcab395851b171d26535cf1df23bc9b7c`:
+  - A: steel service canopy, structural beams/columns, industrial work lights, cable reels and pipe rack.
+  - B: clean modern processing-hall facade, glazed bays, bright canopy, four color-coded recycling cells and conveyor rollers.
+  - C: mismatched salvaged-sheet lean-to, uneven roof panels, irregular scrap heaps and rust drums.
+- The existing A/B/C buttons now toggle these geometry roots while retaining their respective palette, lighting and ground treatment. No gameplay systems or generator economy rules were changed.
+- Updated `docs/ENVIRONMENT_ART_SAMPLE_01.md` with the geometry distinction and acceptance caveat. Both code and documentation commits trigger CI/deployment; check latest HEAD runs and repair errors before offering a new playtest URL. Do not claim visual acceptance until the browser build is deployed and the user has reviewed it.
