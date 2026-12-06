@@ -123,3 +123,8 @@ Code commit `d11ed1be51a6a3f518a0be2b5e9b28b59d44f4ed` removes the prior common 
 - **C — Salvage:** patched lean-to, mismatched timber sorting crates, reclaimed-sleeper workbench, irregular rusty drums, leaning improvised perimeter and bare work lamps.
 
 These are low-poly prototype meshes, not final production assets. The purpose is to create differences in layout, silhouette and construction language, not simply tint the same props. Validate the exact commit in Godot and the exported browser build; visual acceptance remains pending.
+
+
+## 2026-12-06 — Style-specific salvage clusters
+
+Code commit `56a0120b64eb9ca5627c35d0087c19fe244ee86c` removes the three generic shared scrap piles. The A/B/C scene roots now contain different foreground salvage groupings: A has orderly steel offcuts, B has clean color-separated material bundles on a receiving pallet, and C has irregular crushed sheet and bent pipe. The distinction is in arrangement, silhouette and material-handling language, not a simple tint change. These remain low-poly prototype assets pending in-game review.
