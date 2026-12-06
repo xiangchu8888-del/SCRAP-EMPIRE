@@ -95,9 +95,10 @@ func _build_environment() -> void:
 	floor_collision.position.y = -0.1
 	floor_body.add_child(floor_collision)
 	add_child(floor_body)
-	_add_static_box(Vector3(0.0, 0.8, -7.0), Vector3(12.0, 1.6, 0.28), Color(0.42, 0.39, 0.31))
-	_add_static_box(Vector3(-7.0, 1.0, 0.0), Vector3(0.22, 2.0, 14.0), Color(0.24, 0.29, 0.27))
-	_add_static_box(Vector3(7.0, 1.0, 0.0), Vector3(0.22, 2.0, 14.0), Color(0.24, 0.29, 0.27))
+	# Invisible boundary colliders keep the playable yard contained without hiding the authored perimeter/building meshes.
+	_add_boundary_collision(Vector3(-7.0, 1.0, 0.0), Vector3(0.22, 2.0, 14.0))
+	_add_boundary_collision(Vector3(7.0, 1.0, 0.0), Vector3(0.22, 2.0, 14.0))
+	_add_boundary_collision(Vector3(0.0, 1.0, -6.72), Vector3(14.0, 2.0, 0.22))
 	_add_visual_box(Vector3(0.0, 0.012, 2.65), Vector3(5.6, 0.018, 0.10), Color(0.91, 0.69, 0.20))
 	_add_visual_box(Vector3(0.0, 0.012, 3.05), Vector3(5.6, 0.018, 0.10), Color(0.91, 0.69, 0.20))
 	for x in [-2.55, 2.55]:
@@ -116,14 +117,13 @@ func _build_environment() -> void:
 	_add_yard_barrel(Vector3(3.8, 0.0, 2.0), Color(0.72, 0.56, 0.18))
 	_add_pallet_stack(Vector3(4.7, 0.0, 3.7))
 	_add_fence_details()
-	_add_yard_sign(Vector3(0.0, 2.0, -6.48))
+	_add_yard_sign(Vector3(0.0, 3.55, -5.82))
 	_add_sorting_station(Vector3(-4.7, 0.0, 3.55))
 	_add_workbench(Vector3(4.85, 0.0, 0.15))
 	_add_tire_stack(Vector3(-5.0, 0.0, 1.0))
 	# Stage 3 authored environment assets replace the earlier primitive-heavy art pass.
 	_build_environment_style_variants()
-	_add_visual_box(Vector3(0.0, 0.48, -6.78), Vector3(3.4, 0.95, 0.10), Color(0.19, 0.28, 0.26))
-	_add_visual_box(Vector3(0.0, 0.98, -6.70), Vector3(2.9, 0.08, 0.06), Color(0.88, 0.67, 0.22))
+
 	var sunlight := DirectionalLight3D.new()
 	sunlight.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
 	sunlight.light_energy = 1.35
@@ -681,6 +681,17 @@ func _add_static_box(box_position: Vector3, box_size: Vector3, box_color: Color)
 	body.add_child(collision)
 	add_child(body)
 
+
+
+func _add_boundary_collision(boundary_position: Vector3, boundary_size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = boundary_position
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = boundary_size
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
 
 func _build_yard_staff() -> void:
 	# Two NPC roles complement the player-owned recycling yard.
