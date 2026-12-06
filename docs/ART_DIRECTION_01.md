@@ -286,3 +286,14 @@ Next in the seven-stage route:
 2. Stage 5: complete the UI information hierarchy and contextual interactions, then record the acceptance result.
 3. Stage 6: convert the six established gameplay systems into executable rules and balanced flows.
 4. Stage 7: consolidate the vertical-slice acceptance checklist and dependency-ordered production plan.
+
+
+## 12. Generator appearance selection — first visual decision set
+
+The first art-direction subtask is the diesel generator's overall appearance. Three alternatives have been prepared for product-owner selection; none is approved until the user chooses or requests a mix:
+
+- **A — Classic industrial:** safety-yellow/orange painted enclosure, familiar caged portable-generator silhouette, practical and immediately readable. Strongest continuity with the current prototype and established safety palette.
+- **B — Modern modular:** blue-grey modular enclosure with yellow safety accents, cleaner panel design and more contemporary control interface. More polished/technical, but less visibly weathered and less distinctive as reclaimed equipment.
+- **C — Heavy modified salvage:** exposed dark engine and copper alternator, patched orange steel panels, heavier protective frame and visible repairs. Strongest scrapyard identity and mechanical storytelling, but requires careful detail budgeting to preserve part readability.
+
+Selection rules: the chosen design must preserve the existing gameplay's four removable modules (casing, engine, alternator, radiator), keep each module boundary legible, and remain feasible for the current Godot procedural prototype. The concept board is a visual direction reference, not a finished 3D asset. After selection, implement the chosen direction in the game, then prepare the next independent choice set for the three characters.
