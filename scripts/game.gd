@@ -632,7 +632,7 @@ func _build_player() -> void:
 	camera.add_child(interaction_ray)
 
 
-func _add_detail_box(parent: Node3D, local_position: Vector3, box_size: Vector3, box_color: Color) -> void:
+func _add_module_detail_box(parent: Node3D, local_position: Vector3, box_size: Vector3, box_color: Color) -> void:
 	var detail := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = box_size
