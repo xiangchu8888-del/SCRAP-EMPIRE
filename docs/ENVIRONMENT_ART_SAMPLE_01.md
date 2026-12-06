@@ -1,0 +1,62 @@
+# SCRAP EMPIRE — Environment Art Sample 01
+## Industrial scrapyard environment: first in-game production pass
+
+Status: **prototype implementation / awaiting owner visual review**  
+Reference: user's supplied SCRAP EMPIRE three-style comparison board, especially the A realistic industrial scrapyard target. This document translates that visual target into a feasible Godot vertical-slice environment kit. It does not lock the final style.
+
+## Visual target
+
+A believable, actively operated small industrial scrapyard:
+- grounded concrete/asphalt surfaces with localized oil, tire wear and aggregate;
+- a recognizable corrugated-steel workshop/warehouse with a loading bay;
+- layered perimeter fencing, posts, impact plates and diagonal braces;
+- scrap piles built from recognizable sheet metal, pipe and machine fragments rather than uniform cubes;
+- one static excavator silhouette as a scale/context prop;
+- neutral daylight and enough contrast to keep the generator and player readable.
+
+The reference board is a quality and composition target, not a claim that the current procedural assets already match its photorealistic finish. We will build and review the environment in tiers rather than attempt a single expensive photorealistic asset drop.
+
+## First pass implemented in the game
+
+In `scripts/game.gd`:
+1. **Ground material:** procedural spatial shader with broad concrete variation, medium-scale wear, fine aggregate and restrained oil staining.
+2. **Warehouse facade:** corrugated-steel ribs, structural columns, roof beam/overhang, loading-bay recess and shutter slats, side door, window, safety trim, fasteners and a workshop sign.
+3. **Fence panels:** filled industrial bays, lower impact plates, horizontal rails, vertical mesh-like bars and alternating diagonal braces.
+4. **Scrap clusters:** layered sheet-metal plates in varied sizes/rotations plus short metal pipes to create readable silhouettes.
+5. **Excavator prop:** static background machine silhouette with crawler tracks/rollers, upper deck, yellow body, glazed cab, boom, stick, bucket and hydraulic rams. It is environmental dressing only; no vehicle control or simulation is implied.
+
+## Ground surface options now available through the existing A/B/C selector
+
+- **A — Used industrial concrete:** neutral grey concrete, subtle oil marks and moderate aggregate. This is the baseline reference direction.
+- **B — Clean modern concrete:** lighter/cooler poured concrete with reduced stain contrast and a cleaner workshop impression.
+- **C — Weathered salvage asphalt/concrete:** darker, warmer surface with stronger localized staining and a heavier reclaimed-yard mood.
+
+These are three ground-material treatments, not three complete art styles. The existing selector still changes broader palette/lighting/UI; this pass adds a real surface-material distinction rather than only recoloring the old flat floor.
+
+## Production rules for the next environment assets
+
+- Preserve the generator work pad and clear traversal lanes; environment props must not block access or interaction.
+- Hero generator remains the visual focal point. Excavator, warehouse and scrap clusters are background/supporting silhouettes.
+- Use painted steel for structural panels, bare steel for fasteners/edges, matte rubber for tracks/hoses, and localized rust only around seams, lower edges and damaged areas.
+- Do not add random clutter or uniform noise. Every prop should communicate storage, processing, safety or machinery.
+- Prefer modular fence bays, corrugated panels, barrels, pallets, pipes and scrap plates that can be reused.
+- Keep the shader inexpensive and test the exported Web build as well as the Godot headless project.
+
+## Acceptance checklist — first pass
+
+- [ ] Ground reads as a material surface rather than a flat color at normal camera distance.
+- [ ] A/B/C ground treatments are visibly distinguishable but do not reduce object readability.
+- [ ] Warehouse reads as a workshop building with a loading bay, not a single rear wall.
+- [ ] Fence perimeter has a complete industrial structure.
+- [ ] Scrap clusters read as mixed reclaimed metal, not primitive block piles.
+- [ ] Excavator silhouette is recognizable and does not dominate the playable machine.
+- [ ] Generator, player and movement lane remain unobstructed.
+- [ ] Browser visual test and Pages deployment pass.
+- [ ] User reviews the actual running build before the art direction is accepted.
+
+## Next sequence
+
+1. Review this environment pass in the live build.
+2. Refine whichever of ground / warehouse / fence / scrap / excavator looks weakest from the user's actual camera view.
+3. Produce the next separate three-option sample for character appearance.
+4. Continue the seven-stage route in order; local experiments do not replace or reset the route.
