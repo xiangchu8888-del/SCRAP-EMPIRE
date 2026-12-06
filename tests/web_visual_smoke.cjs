@@ -72,7 +72,20 @@ const path = require("path");
     await page.waitForTimeout(15000);
 
     const canvas = page.locator("canvas").first();
-    const image = await canvas.screenshot();
+    const canvasBounds = await canvas.boundingBox();
+    if (!canvasBounds || canvasBounds.width < 1 || canvasBounds.height < 1) {
+      throw new Error("Game canvas has no visible browser bounds");
+    }
+    // A WebGL canvas is continuously repainted, so locator.screenshot() may
+    // wait forever for visual stability. Capture the viewport directly and
+    // crop the canvas region; page.screenshot() does not require a stable node.
+    const viewportImage = await page.screenshot({ type: "png", timeout: 60000 });
+    const image = await sharp(viewportImage).extract({
+      left: Math.max(0, Math.round(canvasBounds.x)),
+      top: Math.max(0, Math.round(canvasBounds.y)),
+      width: Math.max(1, Math.min(Math.round(canvasBounds.width), 1440 - Math.max(0, Math.round(canvasBounds.x)))),
+      height: Math.max(1, Math.min(Math.round(canvasBounds.height), 900 - Math.max(0, Math.round(canvasBounds.y))))
+    }).png().toBuffer();
     const { data, info } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     const colors = new Set();
     for (let i = 0; i < data.length; i += 3 * 12) {
