@@ -112,3 +112,14 @@ The follow-up pass extends each style root into the foreground yard so the three
 - **C — Salvage:** fractured reclaimed slab plates and dark tire-rut forms.
 
 These additions are separate geometry under the corresponding A/B/C roots and switch with the existing style selector. They are low-poly prototype assets, not final production models. Common yard fixtures remain shared; the next pass must continue reducing the impression of one shared generic yard while preserving readable functional areas. User review is still pending.
+
+
+## 2026-12-06 — Distinct A/B/C logistics, sorting and workshop facilities
+
+Code commit `d11ed1be51a6a3f518a0be2b5e9b28b59d44f4ed` removes the prior common storage, barrel, pallet, fence, sorting station, workbench and yard-light props from the shared scene. Each environment style root now owns a separate facility layout:
+
+- **A — Industrial:** framed steel logistics bay, heavy fabrication bench and tool rail, steel receiving skips, mast lights and welded braced perimeter.
+- **B — Modern:** modular rack bays, color-coded processing cells, bright inspection island, clean material hoppers, powder-coated perimeter and LED area lights.
+- **C — Salvage:** patched lean-to, mismatched timber sorting crates, reclaimed-sleeper workbench, irregular rusty drums, leaning improvised perimeter and bare work lamps.
+
+These are low-poly prototype meshes, not final production assets. The purpose is to create differences in layout, silhouette and construction language, not simply tint the same props. Validate the exact commit in Godot and the exported browser build; visual acceptance remains pending.
