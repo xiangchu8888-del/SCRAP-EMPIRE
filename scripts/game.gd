@@ -2053,6 +2053,13 @@ func _build_style_specific_yard_dressing(style_id: String, root: Node3D) -> void
 				reel.rotation_degrees.x = 90.0
 				var reel_hub := _style_cylinder(root, Vector3(x, 0.42, -0.95), 0.12, 0.24, Color(0.78, 0.61, 0.30), 0.72, 0.40)
 				reel_hub.rotation_degrees.x = 90.0
+			# Foreground A treatment: recessed service trench and pipe cradles.
+			_style_box(root, Vector3(-3.35, 0.035, 1.55), Vector3(0.18, 0.035, 3.05), Color(0.12, 0.15, 0.15), 0.82, 0.62)
+			for z in [-0.05, 0.25, 0.55, 0.85, 1.15, 1.45, 1.75, 2.05, 2.35, 2.65, 2.95]:
+				_style_box(root, Vector3(-3.35, 0.065, z), Vector3(0.32, 0.035, 0.055), Color(0.48, 0.52, 0.50), 0.88, 0.38)
+			for z in [0.15, 0.85, 1.55]:
+				var cradle := _style_cylinder(root, Vector3(-2.72, 0.32, z), 0.12, 1.12, Color(0.30, 0.36, 0.37), 0.78, 0.52)
+				cradle.rotation_degrees.z = 90.0
 		"B":
 			# Clean roller conveyor and inspection frame: bright modular processing-facility language.
 			var blue := Color(0.12, 0.34, 0.52)
@@ -2068,6 +2075,13 @@ func _build_style_specific_yard_dressing(style_id: String, root: Node3D) -> void
 			_style_box(root, Vector3(5.30, 1.38, -0.50), Vector3(1.46, 0.48, 0.08), white, 0.22, 0.30)
 			for x in [4.82, 5.30, 5.78]:
 				_style_box(root, Vector3(x, 0.10, 1.0), Vector3(0.38, 0.18, 0.62), blue, 0.42, 0.48)
+			# Foreground B treatment: process lanes and raised modular zone curbs.
+			for x in [2.65, 3.95]:
+				_style_box(root, Vector3(x, 0.028, 1.72), Vector3(0.055, 0.025, 3.65), Color(0.12, 0.48, 0.72), 0.18, 0.42)
+			for z in [-0.05, 0.48, 1.01, 1.54, 2.07, 2.60, 3.13]:
+				_style_box(root, Vector3(3.30, 0.032, z), Vector3(0.48, 0.028, 0.07), Color(0.88, 0.91, 0.88), 0.12, 0.48)
+			for x in [2.45, 4.15]:
+				_style_box(root, Vector3(x, 0.10, 3.72), Vector3(0.18, 0.20, 0.62), Color(0.80, 0.86, 0.86), 0.28, 0.36)
 		"C":
 			# Leaning salvage canopy, patched roof sheets and an irregular scrap cage.
 			var rust := Color(0.43, 0.22, 0.14)
@@ -2085,6 +2099,16 @@ func _build_style_specific_yard_dressing(style_id: String, root: Node3D) -> void
 			for x in [-4.45, -3.95]:
 				var drum := _style_cylinder(root, Vector3(x, 0.42, -0.95), 0.27, 0.82, Color(0.42, 0.28, 0.18), 0.34, 0.90)
 				drum.rotation_degrees.z = 90.0
+
+			# Foreground C treatment: fractured reclaimed slabs and rough tire-rut forms.
+			for i in range(6):
+				var slab := _style_box(root, Vector3(-2.8 + float(i % 2) * 0.42, 0.045, 0.35 + float(i) * 0.48), Vector3(0.72, 0.07, 0.46), Color(0.29 + float(i % 3) * 0.035, 0.27, 0.23), 0.08, 0.96)
+				slab.rotation_degrees.y = float(i * 13 - 22)
+				slab.rotation_degrees.z = float(i % 2) * 3.0
+			var rut_left := _style_cylinder(root, Vector3(-1.82, 0.035, 1.55), 0.13, 3.0, Color(0.12, 0.13, 0.12), 0.02, 1.0)
+			rut_left.rotation_degrees.x = 90.0
+			var rut_right := _style_cylinder(root, Vector3(-1.34, 0.035, 1.55), 0.13, 3.0, Color(0.12, 0.13, 0.12), 0.02, 1.0)
+			rut_right.rotation_degrees.x = 90.0
 
 
 func _style_box(parent: Node3D, box_position: Vector3, box_size: Vector3, tint: Color, metallic: float, roughness: float) -> MeshInstance3D:
