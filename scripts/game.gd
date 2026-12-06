@@ -280,8 +280,23 @@ func _build_generator() -> void:
 		mesh_instance.mesh = box_mesh
 		var material := StandardMaterial3D.new()
 		material.albedo_color = module_data["color"]
-		material.metallic = 0.48
-		material.roughness = 0.62
+		# Stage 3 art baseline: each recoverable module uses a distinct PBR response.
+		match str(module_data["id"]):
+			"cover":
+				material.metallic = 0.28
+				material.roughness = 0.72
+			"engine":
+				material.metallic = 0.68
+				material.roughness = 0.62
+			"alternator":
+				material.metallic = 0.82
+				material.roughness = 0.42
+			"radiator":
+				material.metallic = 0.74
+				material.roughness = 0.48
+			_:
+				material.metallic = 0.35
+				material.roughness = 0.68
 		mesh_instance.material_override = material
 		module_body.add_child(mesh_instance)
 		_add_module_details(module_body, str(module_data["id"]), module_data["size"])
