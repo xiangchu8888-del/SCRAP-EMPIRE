@@ -2,6 +2,7 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
+> Latest documentation commit: 269629d8016ac19ab3b1c6cec764e0acfa1250a1
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
 > Current audited code commit: 74fb237e9a908fc2fca6b1da3b92c75b41e4fd83
 
@@ -163,7 +164,16 @@ Recommended next phase:
 5. Continue implementation in dependency order: acquisition/auction -> disposition decision and repair branch -> richer dismantling/integrity -> part/material processing and sorting -> ledger/economy/progression integration -> content expansion.
 6. Keep the user involved through playable milestones and concrete feedback, not by asking them to restate project history.
 
-## 12. Continuity rules for future assistant sessions
+## 12. Latest work completed — competitor study
+
+- Added `docs/COMPETITOR_STUDY_01.md` in commit `269629d8016ac19ab3b1c6cec764e0acfa1250a1`.
+- Reviewed Junkyard Simulator, Recycling Center Simulator and Ship Graveyard Simulator 2 using Steam product pages, official community updates, screenshots and independent/player reviews.
+- Findings: borrow scrapyard atmosphere and clear machine affordances from Junkyard Simulator; material color coding, production flow and storage readability from Recycling Center Simulator; layered dismantling, tool identity and removal feedback from Ship Graveyard Simulator 2.
+- Risks identified: activity sprawl, repetitive sorting/grind, fiddly hitboxes, and repetitive dismantling without meaningful variation.
+- Proposed (not yet final-approved) visual benchmark: stylized realism with readable mechanical forms, controlled weathering, clear material separation, distinct player/technician/warehouse roles, functional yard zones, compact HUD and contextual inspection/ledger panels.
+- The six established gameplay systems remain unchanged. Next phase: build visual reference/art benchmark around the existing generator, three roles and yard; then tune camera/UI. After visual standards, implement the missing acquisition/auction and repair/refurbishment branches in dependency order.
+
+## 13. Continuity rules for future assistant sessions
 
 Before every substantial answer or development task:
 - Read this file and the latest relevant project docs/code.
