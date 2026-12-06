@@ -507,3 +507,9 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - A: Steel Warehouse v2 (25,130 triangles; scale 0.30); B: Factory Hall v1 (58,580 triangles; scale 0.25); C: Abandoned Warehouse Interior v2 (24,778 triangles; scale 0.32). These initial scale/position values are provisional and require inspection in the real camera; do not call the scene visually accepted.
 - The asset download script verifies that each file exists and is non-empty. Browser visual smoke testing and actual in-game camera inspection remain necessary. If any asset fails to import or causes an unsuitable composition/performance result, fix or replace it before asking for review.
 - Stage 3 remains in progress. The new GLB path is a first integration experiment, not final art.
+
+
+## 41. Asset download CI repair
+
+- First GLB integration CI exposed that the `barichello/godot-ci:4.4.1` container has `wget` but not `curl`. The asset fetch script now uses the already available `wget` command with retries.
+- No gameplay or art direction changed in this repair. The failed runs stopped before model download/import; rerun both pipelines before judging GLB import or visual composition.
