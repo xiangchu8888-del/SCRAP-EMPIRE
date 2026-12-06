@@ -337,27 +337,81 @@ func _add_static_excavator(base: Vector3) -> void:
 		ram.rotation.z = deg_to_rad(-28.0)
 	_add_detail_box(base + Vector3(-0.08, 1.46, -0.78), Vector3(0.10, 0.48, 0.10), Color(0.14, 0.18, 0.18), 0.15, 0.9)
 
+
 func _add_scrap_pile(center: Vector3, scale_factor: float) -> void:
-	var colors := [Color(0.38, 0.43, 0.43), Color(0.55, 0.38, 0.24), Color(0.24, 0.31, 0.32), Color(0.62, 0.57, 0.39)]
-	for i in range(8):
-		var piece := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.55, 0.34, 0.48) * scale_factor
-		piece.mesh = mesh
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = colors[i % colors.size()]
-		mat.roughness = 0.9
-		piece.material_override = mat
-		piece.position = center + Vector3(float((i % 3) - 1) * 0.42, 0.18 + float(i / 3) * 0.22, float((i % 2) * 0.38 - 0.2)) * scale_factor
-		piece.rotation_degrees = Vector3(float(i * 9), float(i * 31), float((i % 3) * 8 - 8))
-		add_child(piece)
+	# Mixed salvage silhouettes: cast fragments, cut pipe, hubs and crushed sheet forms.
+	var colors := [Color(0.38, 0.43, 0.43), Color(0.55, 0.34, 0.22), Color(0.24, 0.31, 0.32), Color(0.62, 0.57, 0.39)]
+	for i in range(5):
+		var fragment := MeshInstance3D.new()
+		var fragment_mesh := PrismMesh.new()
+		fragment_mesh.size = Vector3(0.72 + float(i % 2) * 0.24, 0.34 + float(i % 3) * 0.08, 0.62) * scale_factor
+		fragment.mesh = fragment_mesh
+		var fragment_mat := StandardMaterial3D.new()
+		fragment_mat.albedo_color = colors[i % colors.size()]
+		fragment_mat.metallic = 0.58
+		fragment_mat.roughness = 0.82
+		fragment.material_override = fragment_mat
+		fragment.position = center + Vector3(float((i % 3) - 1) * 0.38, 0.22 + float(i / 3) * 0.28, float((i % 2) * 0.34 - 0.16)) * scale_factor
+		fragment.rotation_degrees = Vector3(float(i * 13), float(i * 37), float((i % 3) * 17 - 16))
+		add_child(fragment)
+	for i in range(4):
+		var pipe := MeshInstance3D.new()
+		var pipe_mesh := CylinderMesh.new()
+		pipe_mesh.top_radius = 0.075 * scale_factor
+		pipe_mesh.bottom_radius = 0.075 * scale_factor
+		pipe_mesh.height = (1.25 + float(i % 2) * 0.42) * scale_factor
+		pipe_mesh.radial_segments = 12
+		pipe.mesh = pipe_mesh
+		var pipe_mat := StandardMaterial3D.new()
+		pipe_mat.albedo_color = colors[(i + 1) % colors.size()]
+		pipe_mat.metallic = 0.78
+		pipe_mat.roughness = 0.48
+		pipe.material_override = pipe_mat
+		pipe.position = center + Vector3(-0.46 + float(i % 2) * 0.34, 0.38 + float(i / 2) * 0.12, 0.42)
+		pipe.rotation_degrees = Vector3(90.0, 0.0, float(i * 11 - 16))
+		add_child(pipe)
+	var hub := MeshInstance3D.new()
+	var hub_mesh := TorusMesh.new()
+	hub_mesh.inner_radius = 0.16 * scale_factor
+	hub_mesh.outer_radius = 0.28 * scale_factor
+	hub_mesh.rings = 12
+	hub_mesh.ring_segments = 12
+	hub.mesh = hub_mesh
+	var hub_mat := StandardMaterial3D.new()
+	hub_mat.albedo_color = Color(0.25, 0.29, 0.29)
+	hub_mat.metallic = 0.82
+	hub_mat.roughness = 0.52
+	hub.material_override = hub_mat
+	hub.position = center + Vector3(0.52, 0.28, -0.22)
+	hub.rotation_degrees.x = 90.0
+	add_child(hub)
+
 
 func _add_storage_container(base: Vector3, tint: Color) -> void:
-	_add_visual_box(base + Vector3(0.0, 0.72, 0.0), Vector3(2.6, 1.44, 1.35), tint)
-	for x in [-1.18, -0.86, -0.54, -0.22, 0.10, 0.42, 0.74, 1.06, 1.18]:
-		_add_visual_box(base + Vector3(x, 0.72, 0.69), Vector3(0.045, 1.30, 0.035), tint.lightened(0.18))
-	_add_visual_box(base + Vector3(0.0, 1.47, 0.0), Vector3(2.72, 0.08, 1.43), tint.darkened(0.18))
-	_add_visual_box(base + Vector3(0.0, 0.12, 0.0), Vector3(2.72, 0.12, 1.43), Color(0.16, 0.19, 0.19))
+	# A framed ribbed shipping container, not a single solid box.
+	var dark := tint.darkened(0.42)
+	var bright := tint.lightened(0.20)
+	for x in [-1.28, 1.28]:
+		for z in [-0.66, 0.66]:
+			_add_visual_box(base + Vector3(x, 0.76, z), Vector3(0.11, 1.52, 0.11), bright)
+	for y in [0.08, 1.43]:
+		_add_visual_box(base + Vector3(0.0, y, -0.66), Vector3(2.58, 0.10, 0.10), dark)
+		_add_visual_box(base + Vector3(0.0, y, 0.66), Vector3(2.58, 0.10, 0.10), dark)
+		_add_visual_box(base + Vector3(-1.28, y, 0.0), Vector3(0.10, 0.10, 1.30), dark)
+		_add_visual_box(base + Vector3(1.28, y, 0.0), Vector3(0.10, 0.10, 1.30), dark)
+	# Narrow corrugations give the long sides a recognizable sheet-metal profile.
+	for i in range(17):
+		var x := -1.16 + float(i) * 0.145
+		_add_visual_box(base + Vector3(x, 0.76, 0.715), Vector3(0.055, 1.22, 0.045), bright if i % 2 == 0 else tint)
+		_add_visual_box(base + Vector3(x, 0.76, -0.715), Vector3(0.055, 1.22, 0.045), tint.darkened(0.12))
+	# End doors, locking bars and corner castings.
+	for x in [-0.54, 0.54]:
+		_add_visual_box(base + Vector3(x, 0.76, 0.735), Vector3(1.02, 1.20, 0.035), tint.darkened(0.12))
+		_add_visual_box(base + Vector3(x, 0.76, 0.765), Vector3(0.035, 1.08, 0.025), bright)
+	for x in [-0.96, 0.96]:
+		_add_visual_box(base + Vector3(x, 0.76, 0.79), Vector3(0.045, 1.16, 0.035), dark)
+	_add_visual_box(base + Vector3(0.0, 1.56, 0.0), Vector3(2.72, 0.08, 1.48), dark)
+	_add_visual_box(base + Vector3(0.0, 0.08, 0.0), Vector3(2.72, 0.12, 1.48), dark)
 
 func _add_yard_barrel(base: Vector3, tint: Color) -> void:
 	var barrel := MeshInstance3D.new()
@@ -384,13 +438,25 @@ func _add_pallet_stack(base: Vector3) -> void:
 	for x in [-0.48, 0.0, 0.48]:
 		_add_visual_box(base + Vector3(x, 0.16, 0.0), Vector3(0.12, 0.18, 0.78), Color(0.34, 0.23, 0.15))
 
+
 func _add_fence_details() -> void:
+	# Modular perimeter bays with load-bearing posts, mesh wires and diagonal braces.
 	for z in [-6.5, -4.5, -2.5, -0.5, 1.5, 3.5, 5.5]:
 		for x in [-6.88, 6.88]:
-			_add_visual_box(Vector3(x, 1.05, z), Vector3(0.12, 2.1, 0.12), Color(0.18, 0.23, 0.23))
-		_add_visual_box(Vector3(0.0, 1.92, z), Vector3(13.8, 0.07, 0.07), Color(0.32, 0.38, 0.37))
-	_add_visual_box(Vector3(-6.88, 1.35, 0.0), Vector3(0.08, 0.08, 13.5), Color(0.32, 0.38, 0.37))
-	_add_visual_box(Vector3(6.88, 1.35, 0.0), Vector3(0.08, 0.08, 13.5), Color(0.32, 0.38, 0.37))
+			_add_visual_box(Vector3(x, 1.05, z), Vector3(0.16, 2.1, 0.16), Color(0.18, 0.23, 0.23))
+			for y in [0.18, 1.92]:
+				_add_visual_box(Vector3(x, y, z), Vector3(0.22, 0.09, 0.22), Color(0.48, 0.52, 0.49))
+		_add_visual_box(Vector3(0.0, 1.92, z), Vector3(13.8, 0.09, 0.09), Color(0.32, 0.38, 0.37))
+		_add_visual_box(Vector3(-6.88, 0.40, z), Vector3(0.09, 0.08, 1.88), Color(0.32, 0.38, 0.37))
+		_add_visual_box(Vector3(6.88, 0.40, z), Vector3(0.09, 0.08, 1.88), Color(0.32, 0.38, 0.37))
+		for side in [-1.0, 1.0]:
+			for j in range(9):
+				var wire_z := z - 0.84 + float(j) * 0.21
+				_add_visual_box(Vector3(side * 6.79, 1.02, wire_z), Vector3(0.035, 1.72, 0.018), Color(0.42, 0.48, 0.47))
+			var brace := _add_visual_box(Vector3(side * 6.78, 1.02, z), Vector3(0.06, 1.50, 0.07), Color(0.28, 0.35, 0.35))
+			brace.rotation.z = deg_to_rad(25.0 if int((z + 6.5) / 2.0) % 2 == 0 else -25.0)
+	_add_visual_box(Vector3(-6.88, 1.34, 0.0), Vector3(0.08, 0.08, 13.5), Color(0.32, 0.38, 0.37))
+	_add_visual_box(Vector3(6.88, 1.34, 0.0), Vector3(0.08, 0.08, 13.5), Color(0.32, 0.38, 0.37))
 
 func _add_yard_sign(sign_position: Vector3) -> void:
 	var sign := Label3D.new()
@@ -404,34 +470,77 @@ func _add_yard_sign(sign_position: Vector3) -> void:
 	add_child(sign)
 
 
+
 func _add_sorting_station(base: Vector3) -> void:
+	# Three open-rim receiving hoppers with distinct material labels.
 	var bin_colors := [Color(0.28, 0.42, 0.48), Color(0.66, 0.43, 0.20), Color(0.30, 0.48, 0.34)]
 	var bin_labels := ["钢材", "有色金属", "待检零件"]
 	for i in range(3):
 		var x := base.x + float(i) * 0.92
-		_add_visual_box(Vector3(x, 0.48, base.z), Vector3(0.78, 0.92, 0.72), bin_colors[i])
-		_add_visual_box(Vector3(x, 0.96, base.z), Vector3(0.82, 0.08, 0.76), bin_colors[i].darkened(0.22))
-		_add_visual_box(Vector3(x, 0.52, base.z + 0.38), Vector3(0.48, 0.24, 0.035), Color(0.13, 0.18, 0.18))
+		var hopper := MeshInstance3D.new()
+		var hopper_mesh := CylinderMesh.new()
+		hopper_mesh.top_radius = 0.42
+		hopper_mesh.bottom_radius = 0.29
+		hopper_mesh.height = 0.88
+		hopper_mesh.radial_segments = 8
+		hopper.mesh = hopper_mesh
+		var hopper_mat := StandardMaterial3D.new()
+		hopper_mat.albedo_color = bin_colors[i]
+		hopper_mat.metallic = 0.32
+		hopper_mat.roughness = 0.78
+		hopper.material_override = hopper_mat
+		hopper.position = Vector3(x, 0.49, base.z)
+		add_child(hopper)
+		for angle in [0.0, 90.0, 180.0, 270.0]:
+			var rim := _add_visual_box(Vector3(x, 0.96, base.z), Vector3(0.82, 0.055, 0.07), bin_colors[i].lightened(0.24))
+			rim.rotation_degrees.y = angle
+		_add_visual_box(Vector3(x, 0.50, base.z + 0.39), Vector3(0.54, 0.23, 0.035), Color(0.12, 0.17, 0.18))
 		var label := Label3D.new()
 		if chinese_font != null:
 			label.font = chinese_font
 		label.text = bin_labels[i]
-		label.position = Vector3(x, 1.18, base.z + 0.42)
-		label.font_size = 22
+		label.position = Vector3(x, 0.52, base.z + 0.43)
+		label.font_size = 20
 		label.modulate = Color(1.0, 0.88, 0.62)
 		add_child(label)
-	_add_visual_box(base + Vector3(0.92, 0.06, 0.0), Vector3(2.95, 0.12, 0.92), Color(0.22, 0.25, 0.24))
+	_add_visual_box(base + Vector3(0.92, 0.06, 0.0), Vector3(3.05, 0.12, 0.92), Color(0.22, 0.25, 0.24))
+
 
 func _add_workbench(base: Vector3) -> void:
-	_add_visual_box(base + Vector3(0.0, 0.82, 0.0), Vector3(1.9, 0.14, 0.88), Color(0.42, 0.31, 0.20))
-	for x in [-0.78, 0.78]:
-		for z in [-0.30, 0.30]:
-			_add_visual_box(base + Vector3(x, 0.40, z), Vector3(0.10, 0.78, 0.10), Color(0.20, 0.24, 0.24))
-	_add_visual_box(base + Vector3(0.0, 0.96, -0.50), Vector3(1.95, 0.12, 0.10), Color(0.24, 0.29, 0.29))
-	_add_visual_box(base + Vector3(-0.46, 0.94, 0.0), Vector3(0.42, 0.07, 0.26), Color(0.72, 0.43, 0.16))
-	_add_visual_box(base + Vector3(0.18, 0.96, 0.02), Vector3(0.34, 0.08, 0.22), Color(0.52, 0.58, 0.58))
-	_add_visual_box(base + Vector3(0.64, 1.16, -0.48), Vector3(0.08, 0.42, 0.08), Color(0.30, 0.34, 0.34))
-	_add_visual_box(base + Vector3(0.64, 1.38, -0.48), Vector3(0.46, 0.07, 0.08), Color(0.30, 0.34, 0.34))
+	# Steel fabrication bench with lower braces, tool rail, vise and grinder.
+	var frame := Color(0.20, 0.25, 0.26)
+	var timber := Color(0.39, 0.29, 0.19)
+	_add_visual_box(base + Vector3(0.0, 0.86, 0.0), Vector3(2.0, 0.16, 0.96), timber)
+	for x in [-0.86, 0.86]:
+		for z in [-0.36, 0.36]:
+			_add_visual_box(base + Vector3(x, 0.42, z), Vector3(0.12, 0.78, 0.12), frame)
+		_add_visual_box(base + Vector3(x, 0.22, 0.0), Vector3(0.12, 0.10, 0.82), Color(0.34, 0.39, 0.39))
+	for z in [-0.36, 0.36]:
+		_add_visual_box(base + Vector3(0.0, 0.28, z), Vector3(1.72, 0.09, 0.09), frame)
+	_add_visual_box(base + Vector3(0.0, 1.02, -0.54), Vector3(2.05, 0.12, 0.10), frame)
+	# Pegboard with a row of hanging hand tools.
+	_add_visual_box(base + Vector3(0.0, 1.38, -0.49), Vector3(1.82, 0.62, 0.08), Color(0.25, 0.31, 0.31))
+	for i in range(7):
+		var tool_x := -0.72 + float(i) * 0.24
+		_add_visual_box(base + Vector3(tool_x, 1.35, -0.425), Vector3(0.035, 0.34, 0.035), Color(0.68, 0.72, 0.70))
+		_add_visual_box(base + Vector3(tool_x, 1.52, -0.425), Vector3(0.13, 0.045, 0.045), Color(0.80, 0.48, 0.18))
+	# Bench vise and grinding wheel.
+	_add_visual_box(base + Vector3(-0.58, 1.00, 0.02), Vector3(0.34, 0.16, 0.30), Color(0.22, 0.30, 0.32))
+	var wheel := MeshInstance3D.new()
+	var wheel_mesh := CylinderMesh.new()
+	wheel_mesh.top_radius = 0.22
+	wheel_mesh.bottom_radius = 0.22
+	wheel_mesh.height = 0.12
+	wheel_mesh.radial_segments = 20
+	wheel.mesh = wheel_mesh
+	var wheel_mat := StandardMaterial3D.new()
+	wheel_mat.albedo_color = Color(0.42, 0.46, 0.46)
+	wheel_mat.metallic = 0.65
+	wheel_mat.roughness = 0.62
+	wheel.material_override = wheel_mat
+	wheel.position = base + Vector3(0.62, 1.12, 0.12)
+	wheel.rotation_degrees.z = 90.0
+	add_child(wheel)
 
 func _add_tire_stack(base: Vector3) -> void:
 	for i in range(3):
@@ -451,9 +560,47 @@ func _add_tire_stack(base: Vector3) -> void:
 		add_child(tire)
 	_add_visual_box(base + Vector3(0.0, 0.08, 0.0), Vector3(1.05, 0.16, 0.95), Color(0.38, 0.28, 0.19))
 
+
 func _add_yard_lamp(base: Vector3) -> void:
-	_add_visual_box(base + Vector3(0.0, 1.75, 0.0), Vector3(0.10, 3.5, 0.10), Color(0.20, 0.24, 0.24))
-	_add_visual_box(base + Vector3(0.0, 3.48, 0.0), Vector3(0.62, 0.12, 0.34), Color(0.88, 0.72, 0.36))
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.045
+	pole_mesh.bottom_radius = 0.085
+	pole_mesh.height = 3.5
+	pole_mesh.radial_segments = 12
+	pole.mesh = pole_mesh
+	var pole_mat := StandardMaterial3D.new()
+	pole_mat.albedo_color = Color(0.20, 0.24, 0.24)
+	pole_mat.metallic = 0.72
+	pole_mat.roughness = 0.56
+	pole.material_override = pole_mat
+	pole.position = base + Vector3(0.0, 1.75, 0.0)
+	add_child(pole)
+	var arm := MeshInstance3D.new()
+	var arm_mesh := CylinderMesh.new()
+	arm_mesh.top_radius = 0.035
+	arm_mesh.bottom_radius = 0.035
+	arm_mesh.height = 0.72
+	arm_mesh.radial_segments = 10
+	arm.mesh = arm_mesh
+	arm.material_override = pole_mat
+	arm.position = base + Vector3(0.25, 3.38, 0.0)
+	arm.rotation_degrees.z = 90.0
+	add_child(arm)
+	var hood := MeshInstance3D.new()
+	var hood_mesh := CylinderMesh.new()
+	hood_mesh.top_radius = 0.12
+	hood_mesh.bottom_radius = 0.34
+	hood_mesh.height = 0.22
+	hood_mesh.radial_segments = 12
+	hood.mesh = hood_mesh
+	var hood_mat := StandardMaterial3D.new()
+	hood_mat.albedo_color = Color(0.88, 0.72, 0.36)
+	hood_mat.metallic = 0.48
+	hood_mat.roughness = 0.42
+	hood.material_override = hood_mat
+	hood.position = base + Vector3(0.52, 3.34, 0.0)
+	add_child(hood)
 
 func _build_generator() -> void:
 	_add_static_box(Vector3(0.0, 0.18, 0.0), Vector3(2.2, 0.3, 1.65), Color(0.12, 0.15, 0.16))
