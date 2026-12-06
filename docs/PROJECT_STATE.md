@@ -533,3 +533,6 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - The Pages browser smoke test now captures three screenshots by selecting the in-game A/B/C art buttons and publishes a small comparison gallery at `/visual-review/` alongside the playable build. This is intended to make the real game camera and style differences directly inspectable.
 - The screenshot coordinate automation itself must be verified in the browser run; do not assume the clicks or visual comparison passed until the workflow reports success and the resulting images have been checked.
 - Stage 3 remains in progress and unaccepted.
+
+
+- Converter follow-up: glTF Transform's `KHRONOS_EXTENSIONS` preset does not include the vendor `EXT_meshopt_compression` extension. The importer now registers `EXTMeshoptCompression` explicitly alongside the Khronos extension set; the next CI run verifies that the decoder is actually invoked.
