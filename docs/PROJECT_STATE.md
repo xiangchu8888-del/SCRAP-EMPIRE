@@ -2,7 +2,7 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: deec960ebc8f31d53612b0a06e5389e817d23b78
+> Latest documentation commit: pending camera/UI UX specification commit
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
 > Current audited code commit: 74fb237e9a908fc2fca6b1da3b92c75b41e4fd83
 
@@ -188,3 +188,31 @@ Before every substantial answer or development task:
 - Do not ask the user to reconfirm already established core gameplay.
 - If a new suggestion conflicts with this file, explain the conflict and ask only if a genuine product decision is required.
 - Update this continuity file whenever the user makes a material product decision or a substantial implementation milestone changes project state.
+
+
+## 15. Seven-stage production route adopted
+
+The user provided a seven-stage production roadmap and instructed that ongoing development follow it:
+1. Game positioning and core experience.
+2. Competitor research.
+3. Art-style baseline.
+4. Camera and control design.
+5. UI and interaction design.
+6. Detailed core gameplay design.
+7. Production standards and development route.
+
+Status mapping:
+- Stage 1 established in the product vision and six-system gameplay baseline.
+- Stage 2 initial structured study completed in `docs/COMPETITOR_STUDY_01.md`.
+- Stage 3 provisional art guide exists in `docs/ART_DIRECTION_01.md`; visual benchmark still needs validation and final art lock.
+- Stages 4–5 are being specified in `docs/CAMERA_UI_UX_01.md`; current third-person camera and fixed-position HUD are prototype implementations, not final acceptance.
+- Stage 6 has an established six-system foundation; executable rules and missing branches still require detailed design.
+- Stage 7 requires a consolidated acceptance standard and dependency-ordered production plan.
+
+## 16. Latest work — camera, controls and UI/UX audit
+
+- Audited current `scripts/game.gd` camera, input, target selection and interface construction.
+- Confirmed third-person camera, middle-mouse orbit, wheel zoom, touch orbit, WASD/on-screen movement, module selection and action buttons are implemented.
+- Identified fixed-position HUD / movement controls, stacked economy and action controls, and touch-drag/UI interaction boundaries as UX risks.
+- Added `docs/CAMERA_UI_UX_01.md` as a version 0.1 implementation specification. It preserves the third-person baseline and six gameplay systems; it is not a claim that the proposed UX has been implemented or visually accepted.
+- Next implementation step: responsive UI foundations and input-priority safeguards, followed by camera tuning and contextual panels. Keep the user-facing web build and CI status accurate; do not claim GUI testing without performing it.
