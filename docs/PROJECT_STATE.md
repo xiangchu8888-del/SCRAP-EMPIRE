@@ -2,7 +2,7 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: pending update after the current environment prop pass
+> Latest documentation: rolling updates recorded in the newest dated section below
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
 > Current audited code commit: f9d5e843ba2831ddb487ddce620a4c43b9e07d44
 
