@@ -107,20 +107,8 @@ func _build_environment() -> void:
 	_add_scrap_pile(Vector3(-4.2, 0.0, -1.7), 1.0)
 	_add_scrap_pile(Vector3(4.4, 0.0, -2.0), 0.85)
 	_add_scrap_pile(Vector3(-4.4, 0.0, 3.2), 0.72)
-	_add_yard_lamp(Vector3(-6.2, 0.0, -5.2))
-	_add_yard_lamp(Vector3(6.2, 0.0, -5.2))
 	# Expand the yard into a readable industrial worksite with storage and sorting zones.
-	_add_storage_container(Vector3(-5.0, 0.0, -4.0), Color(0.22, 0.39, 0.43))
-	_add_storage_container(Vector3(5.0, 0.0, -4.0), Color(0.55, 0.34, 0.20))
-	_add_yard_barrel(Vector3(-3.5, 0.0, 2.1), Color(0.72, 0.30, 0.16))
-	_add_yard_barrel(Vector3(-3.0, 0.0, 2.45), Color(0.22, 0.39, 0.55))
-	_add_yard_barrel(Vector3(3.8, 0.0, 2.0), Color(0.72, 0.56, 0.18))
-	_add_pallet_stack(Vector3(4.7, 0.0, 3.7))
-	_add_fence_details()
 	_add_yard_sign(Vector3(0.0, 3.55, -5.82))
-	_add_sorting_station(Vector3(-4.7, 0.0, 3.55))
-	_add_workbench(Vector3(4.85, 0.0, 0.15))
-	_add_tire_stack(Vector3(-5.0, 0.0, 1.0))
 	# Stage 3 authored environment assets replace the earlier primitive-heavy art pass.
 	_build_environment_style_variants()
 
@@ -2030,6 +2018,7 @@ func _build_environment_style_variants() -> void:
 		model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		root.add_child(model)
 		_build_style_specific_yard_dressing(style_id, root)
+		_build_style_yard_facilities(style_id, root)
 		root.visible = false
 
 
@@ -2109,6 +2098,108 @@ func _build_style_specific_yard_dressing(style_id: String, root: Node3D) -> void
 			rut_left.rotation_degrees.x = 90.0
 			var rut_right := _style_cylinder(root, Vector3(-1.34, 0.035, 1.55), 0.13, 3.0, Color(0.12, 0.13, 0.12), 0.02, 1.0)
 			rut_right.rotation_degrees.x = 90.0
+
+
+func _build_style_yard_facilities(style_id: String, root: Node3D) -> void:
+	# These are deliberately separate facility layouts, not shared props with recolored materials.
+	match style_id:
+		"A":
+			# Heavy industrial logistics: framed steel container, fabrication bench, sorting bays and gantry lights.
+			for x in [-5.85, -3.95]:
+				for y in [0.45, 1.35]:
+					_style_box(root, Vector3(x, y, -3.45), Vector3(0.12, 0.12, 2.25), Color(0.19, 0.25, 0.26), 0.82, 0.48)
+			for y in [0.12, 1.72]:
+				_style_box(root, Vector3(-4.90, y, -3.45), Vector3(1.98, 0.12, 2.25), Color(0.36, 0.43, 0.42), 0.72, 0.58)
+			for i in range(15):
+				_style_box(root, Vector3(-5.82 + float(i) * 0.13, 0.92, -2.30), Vector3(0.045, 1.42, 0.045), Color(0.48, 0.53, 0.50), 0.76, 0.52)
+			# Steel fabrication bench with visible legs, braces and overhead tool rail.
+			for x in [3.95, 5.45]:
+				for z in [-0.20, 0.55]:
+					_style_box(root, Vector3(x, 0.42, z), Vector3(0.10, 0.82, 0.10), Color(0.18, 0.23, 0.24), 0.82, 0.46)
+			_style_box(root, Vector3(4.70, 0.88, 0.18), Vector3(1.72, 0.14, 0.94), Color(0.34, 0.28, 0.21), 0.48, 0.82)
+			_style_box(root, Vector3(4.70, 1.58, -0.32), Vector3(1.72, 0.78, 0.09), Color(0.22, 0.29, 0.29), 0.62, 0.68)
+			for i in range(6):
+				_style_box(root, Vector3(4.05 + float(i) * 0.25, 1.52, -0.25), Vector3(0.045, 0.30, 0.05), Color(0.76, 0.62, 0.34), 0.72, 0.42)
+			# Three steel receiving skips with thick rolled lips.
+			for i in range(3):
+				var x := -5.20 + float(i) * 0.92
+				_style_box(root, Vector3(x, 0.40, 3.45), Vector3(0.78, 0.72, 0.76), [Color(0.28, 0.36, 0.38), Color(0.58, 0.37, 0.19), Color(0.28, 0.43, 0.34)][i], 0.54, 0.78)
+				_style_box(root, Vector3(x, 0.80, 3.45), Vector3(0.88, 0.08, 0.86), Color(0.65, 0.68, 0.62), 0.82, 0.42)
+			# Tall mast lights with industrial cantilever arms.
+			for x in [-6.1, 6.1]:
+				_style_cylinder(root, Vector3(x, 1.72, -5.15), 0.07, 3.4, Color(0.20, 0.25, 0.25), 0.78, 0.52)
+				_style_box(root, Vector3(x + 0.32, 3.28, -5.15), Vector3(0.72, 0.08, 0.12), Color(0.38, 0.43, 0.41), 0.72, 0.44)
+			# Welded perimeter mesh and diagonal bracing.
+			for x in [-6.82, 6.82]:
+				for z in [-4.8, -2.0, 0.8, 3.6]:
+					_style_box(root, Vector3(x, 1.0, z), Vector3(0.12, 2.0, 0.12), Color(0.20, 0.27, 0.27), 0.78, 0.52)
+					var brace := _style_box(root, Vector3(x, 1.0, z + 0.65), Vector3(0.08, 1.62, 0.08), Color(0.38, 0.45, 0.44), 0.78, 0.50)
+					brace.rotation_degrees.x = 42.0
+		"B":
+			# Bright modular recycling center: open-sided rack bays, sorting line and clean inspection island.
+			for x in [-5.90, -4.00]:
+				for z in [-4.40, -2.80]:
+					_style_box(root, Vector3(x, 1.10, z), Vector3(0.10, 2.20, 0.10), Color(0.12, 0.34, 0.52), 0.52, 0.34)
+			for y in [0.18, 1.12, 2.05]:
+				_style_box(root, Vector3(-4.95, y, -3.60), Vector3(2.0, 0.10, 1.72), Color(0.78, 0.84, 0.84), 0.24, 0.34)
+			for i in range(4):
+				_style_box(root, Vector3(-5.55 + float(i) * 0.40, 0.62, -3.55), Vector3(0.32, 0.76, 1.25), [Color(0.10, 0.46, 0.72), Color(0.18, 0.62, 0.48), Color(0.92, 0.66, 0.18), Color(0.54, 0.58, 0.62)][i], 0.18, 0.48)
+			# Clean inspection island and overhead luminous frame.
+			_style_box(root, Vector3(4.70, 0.92, 0.18), Vector3(2.05, 0.14, 1.12), Color(0.86, 0.90, 0.89), 0.18, 0.30)
+			for x in [3.78, 5.62]:
+				_style_box(root, Vector3(x, 1.55, -0.25), Vector3(0.08, 1.20, 0.08), Color(0.12, 0.34, 0.52), 0.46, 0.32)
+			_style_box(root, Vector3(4.70, 2.18, -0.25), Vector3(1.92, 0.08, 0.08), Color(0.82, 0.88, 0.88), 0.24, 0.28)
+			# Color-coded material hoppers on a continuous clean plinth.
+			for i in range(4):
+				var x := -5.55 + float(i) * 0.92
+				var hopper := _style_cylinder(root, Vector3(x, 0.56, 3.55), 0.42, 0.96, [Color(0.12, 0.43, 0.68), Color(0.12, 0.58, 0.46), Color(0.82, 0.58, 0.12), Color(0.50, 0.56, 0.60)][i], 0.12, 0.64)
+				_style_box(root, Vector3(x, 1.06, 3.55), Vector3(0.88, 0.07, 0.88), Color(0.84, 0.89, 0.88), 0.20, 0.30)
+			# White powder-coated modular fence panels and gate frames.
+			for x in [-6.82, 6.82]:
+				for z in [-4.8, -2.0, 0.8, 3.6]:
+					_style_box(root, Vector3(x, 1.0, z), Vector3(0.10, 2.0, 0.10), Color(0.78, 0.84, 0.84), 0.28, 0.30)
+					_style_box(root, Vector3(x, 1.86, z), Vector3(0.08, 0.08, 2.72), Color(0.12, 0.40, 0.64), 0.38, 0.30)
+			# Compact blue LED area lights.
+			for x in [-6.1, 6.1]:
+				_style_cylinder(root, Vector3(x, 1.72, -5.15), 0.055, 3.4, Color(0.72, 0.80, 0.82), 0.34, 0.34)
+				_style_box(root, Vector3(x, 3.42, -5.15), Vector3(0.48, 0.10, 0.34), Color(0.78, 0.90, 0.96), 0.12, 0.24)
+		"C":
+			# Salvage yard: patched tarp shelters, irregular drums, timber sorting bins and improvised work area.
+			for x in [-5.95, -4.05]:
+				var post := _style_box(root, Vector3(x, 1.10, -3.45), Vector3(0.12, 2.20, 0.12), Color(0.28, 0.25, 0.21), 0.32, 0.96)
+				post.rotation_degrees.z = -6.0 if x < -5.0 else 8.0
+			for x in [-5.55, -4.70]:
+				var tarp := _style_box(root, Vector3(x, 2.25, -3.45), Vector3(0.92, 0.10, 2.30), Color(0.34, 0.31, 0.22), 0.08, 0.98)
+				tarp.rotation_degrees.z = -7.0 if x < -5.0 else 5.0
+			# Rough timber sorting crates, each visibly different in size and angle.
+			for i in range(3):
+				var x := -5.25 + float(i) * 0.94
+				var crate := _style_box(root, Vector3(x, 0.45, 3.48), Vector3(0.82, 0.82, 0.76), Color(0.35, 0.27, 0.18), 0.04, 0.98)
+				crate.rotation_degrees.y = float(i * 9 - 8)
+				for y in [0.18, 0.48, 0.78]:
+					_style_box(root, Vector3(x, y, 3.88), Vector3(0.86, 0.055, 0.055), Color(0.48, 0.35, 0.22), 0.02, 0.98)
+			# Improvised bench from reclaimed sleepers and mismatched metal legs.
+			_style_box(root, Vector3(4.70, 0.88, 0.18), Vector3(2.12, 0.18, 1.08), Color(0.34, 0.25, 0.17), 0.02, 0.98)
+			for x in [3.88, 5.50]:
+				var leg := _style_box(root, Vector3(x, 0.40, 0.18), Vector3(0.14, 0.78, 0.14), Color(0.30, 0.29, 0.25), 0.42, 0.92)
+				leg.rotation_degrees.z = -4.0 if x < 4.0 else 5.0
+			for i in range(4):
+				var scrap_tool := _style_box(root, Vector3(4.10 + float(i) * 0.34, 1.18, -0.30), Vector3(0.06, 0.42, 0.06), Color(0.45, 0.43, 0.36), 0.38, 0.92)
+				scrap_tool.rotation_degrees.z = float(i * 7 - 12)
+			# Rusty oil drums and mismatched salvage perimeter frames.
+			for i in range(4):
+				var drum := _style_cylinder(root, Vector3(3.50 + float(i % 2) * 0.55, 0.43, 2.10 + float(i / 2) * 0.62), 0.28, 0.82, [Color(0.48, 0.23, 0.14), Color(0.30, 0.35, 0.30), Color(0.54, 0.39, 0.18), Color(0.34, 0.27, 0.21)][i], 0.24, 0.96)
+				if i % 2 == 1:
+					drum.rotation_degrees.z = 90.0
+			for x in [-6.82, 6.82]:
+				for z in [-4.8, -2.0, 0.8, 3.6]:
+					var post := _style_box(root, Vector3(x, 0.95, z), Vector3(0.12, 1.90, 0.12), Color(0.31, 0.26, 0.20), 0.34, 0.94)
+					post.rotation_degrees.z = float(int(z * 10.0) % 7) - 3.0
+					_style_box(root, Vector3(x, 1.86, z), Vector3(0.10, 0.08, 2.72), Color(0.43, 0.29, 0.19), 0.32, 0.96)
+			# Bare work lamps on leaning poles.
+			for x in [-6.1, 6.1]:
+				var pole := _style_cylinder(root, Vector3(x, 1.55, -5.15), 0.06, 3.1, Color(0.29, 0.25, 0.20), 0.28, 0.94)
+				pole.rotation_degrees.z = -4.0 if x < 0.0 else 5.0
 
 
 func _style_box(parent: Node3D, box_position: Vector3, box_size: Vector3, tint: Color, metallic: float, roughness: float) -> MeshInstance3D:
