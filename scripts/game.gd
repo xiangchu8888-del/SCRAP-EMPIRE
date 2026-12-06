@@ -83,6 +83,7 @@ func _build_environment() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(30.0, 30.0)
 	floor_mesh.mesh = plane
+	floor_mesh.name = "ConcreteYardSurface"
 	floor_mesh.material_override = _make_concrete_ground_material()
 	add_child(floor_mesh)
 	var floor_body := StaticBody3D.new()
@@ -154,6 +155,7 @@ func _make_concrete_ground_material() -> ShaderMaterial:
 	shader.code = """
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+uniform int surface_style = 0;
 varying vec3 world_position;
 float hash21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -176,10 +178,19 @@ void fragment() {
 	float aggregate = noise21(p * 42.0);
 	float stain = smoothstep(0.66, 0.88, noise21(p * 0.42 + vec2(17.0, 4.0)));
 	float value = 0.78 + broad * 0.12 + medium * 0.08 + grain * 0.035 + aggregate * 0.018;
-	vec3 concrete = vec3(0.34, 0.355, 0.335) * value;
-	concrete = mix(concrete, vec3(0.105, 0.12, 0.115), stain * 0.30);
+	vec3 base_color = vec3(0.34, 0.355, 0.335);
+	float stain_amount = 0.30;
+	if (surface_style == 1) {
+		base_color = vec3(0.48, 0.50, 0.48);
+		stain_amount = 0.16;
+	} else if (surface_style == 2) {
+		base_color = vec3(0.29, 0.285, 0.255);
+		stain_amount = 0.42;
+	}
+	vec3 concrete = base_color * value;
+	concrete = mix(concrete, vec3(0.105, 0.12, 0.115), stain * stain_amount);
 	ALBEDO = concrete;
-	ROUGHNESS = mix(0.96, 0.78, stain * 0.65);
+	ROUGHNESS = surface_style == 1 ? mix(0.94, 0.84, stain * 0.35) : mix(0.96, 0.76, stain * 0.65);
 	METALLIC = 0.025;
 }
 """
@@ -1413,6 +1424,10 @@ func _apply_art_style(style_id: String) -> void:
 			"C":
 				world_node.environment.ambient_light_color = Color(0.66, 0.49, 0.38)
 				world_node.environment.ambient_light_energy = 0.62
+	var ground := get_node_or_null("ConcreteYardSurface") as MeshInstance3D
+	if ground != null and ground.material_override is ShaderMaterial:
+		var ground_material := ground.material_override as ShaderMaterial
+		ground_material.set_shader_parameter("surface_style", 0 if style_id == "A" else (1 if style_id == "B" else 2))
 	_update_art_style_ui(style_id)
 
 func _apply_style_to_tree(node: Node, style_id: String) -> void:
