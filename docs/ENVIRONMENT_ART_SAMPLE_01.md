@@ -71,3 +71,14 @@ The previous A/B/C selector changed mainly the palette, lighting and ground trea
 - **C — Rough salvage yard:** irregular salvaged-sheet lean-to, uneven roof plates, dense mixed scrap heaps and rust drums.
 
 The variants are added as separate scene roots and toggled by the existing A/B/C buttons. Shared generator, player, staff, interaction and economy systems remain unchanged. This is still a procedural geometry prototype, not final production art; inspect actual browser rendering for composition, clipping, silhouette and visual differentiation before accepting a direction.
+
+
+## 2026-12-06 — Authored mesh environment kits (correction pass)
+
+The user rejected the previous A/B/C output because it still read as simple primitive blocks. The earlier geometry groups have therefore been replaced by three imported OBJ mesh kits with separate MTL material libraries. These are distinct scene meshes rather than the earlier set of colored BoxMesh props.
+
+- A: corrugated workshop envelope, steel roof trusses and columns, shutter slats, cable spools and stock.
+- B: bright processing hall, arched roof ribs, glazed bays, color-coded sorting cells and conveyor rollers.
+- C: irregular salvaged lean-to, patched sheet roof, leaning supports, scrap stock and rust drums.
+
+The runtime selector loads one mesh kit at a time. This pass intentionally concentrates on the environment; characters, shared generator model and UI are not yet redesigned. It remains a prototype mesh pass and must pass Godot import + browser visual validation and then user visual review before acceptance.
