@@ -2051,7 +2051,8 @@ func _build_style_specific_yard_dressing(style_id: String, root: Node3D) -> void
 			for x in [-3.9, -3.35]:
 				var reel := _style_cylinder(root, Vector3(x, 0.42, -0.95), 0.42, 0.16, Color(0.20, 0.25, 0.26), 0.82, 0.44)
 				reel.rotation_degrees.x = 90.0
-				_style_cylinder(root, Vector3(x, 0.42, -0.95), 0.12, 0.24, Color(0.78, 0.61, 0.30), 0.72, 0.40).rotation_degrees.x = 90.0
+				var reel_hub := _style_cylinder(root, Vector3(x, 0.42, -0.95), 0.12, 0.24, Color(0.78, 0.61, 0.30), 0.72, 0.40)
+				reel_hub.rotation_degrees.x = 90.0
 		"B":
 			# Clean roller conveyor and inspection frame: bright modular processing-facility language.
 			var blue := Color(0.12, 0.34, 0.52)
