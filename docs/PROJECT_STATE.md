@@ -361,3 +361,11 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
   2. `_add_module_details()`: its five calls still referenced the environment helper `_add_detail_box(Vector3, Vector3, Color, ...)` rather than the new local-parent helper `_add_module_detail_box(Node3D, Vector3, Vector3, Color)`.
 - Fixed both in commit `98cf19a3901c5a025b8ae3f6d56337ab9248111f`: explicitly type fence coordinate as float and redirect all five module-detail calls to the correctly typed helper.
 - This is a code repair only; no art direction or gameplay scope change. Await new Godot CI, web deploy and Pages build for commit `98cf19a`. Do not announce the environment sample as ready until the latest Godot CI and web deployment succeed and browser visual verification is completed.
+
+
+## 29. Browser WebGL screenshot timeout repair
+
+- User supplied Actions screenshot for HEAD `36e948168b4db278fd5a3abd8dedec6057f9a2bb`: Godot CI #87 succeeded, Pages build #86 succeeded, but Web deploy #78 failed.
+- Inspected deploy job `146078640216` logs. Godot import/startup/export all succeeded. The only failure was `tests/web_visual_smoke.cjs:75`: Playwright `locator.screenshot()` timed out waiting for the continuously repainting WebGL canvas to become visually stable.
+- Repaired the browser test in commit `53ed3ab7399dcdda35f4b83fd36788012119bac8`: capture the viewport with `page.screenshot()` (which does not require a stable canvas node), then crop to the canvas bounding box with Sharp before running the existing pixel/color analysis. Added an explicit visible-canvas-bounds check.
+- No gameplay or art assets changed in this repair. The latest commit must pass Godot CI, Web deploy including the browser visual test, and Pages build/deploy before asking the user to review the new environment art.
