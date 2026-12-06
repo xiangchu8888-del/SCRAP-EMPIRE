@@ -1,24 +1,46 @@
 const { chromium } = require("playwright");
 const sharp = require("sharp");
-const { spawn } = require("child_process");
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
 
 (async () => {
-  const server = spawn("python3", ["-m", "http.server", "8765", "--directory", "build"], {
-    stdio: "inherit"
+  const root = path.resolve("build");
+  const mime = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".wasm": "application/wasm",
+    ".pck": "application/octet-stream",
+    ".json": "application/json",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".css": "text/css; charset=utf-8"
+  };
+  const server = http.createServer((req, res) => {
+    const requestPath = decodeURIComponent((req.url || "/").split("?")[0]);
+    const target = path.resolve(root, "." + (requestPath === "/" ? "/index.html" : requestPath));
+    if (target !== root && !target.startsWith(root + path.sep)) {
+      res.writeHead(403).end("Forbidden");
+      return;
+    }
+    fs.readFile(target, (error, data) => {
+      if (error) {
+        res.writeHead(error.code === "ENOENT" ? 404 : 500).end(error.message);
+        return;
+      }
+      res.writeHead(200, {
+        "Content-Type": mime[path.extname(target)] || "application/octet-stream",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp"
+      });
+      res.end(data);
+    });
   });
   let browser;
   try {
     await new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error("Local web server did not start")), 10000);
-      const probe = () => {
-        const req = require("http").get("http://127.0.0.1:8765/", (res) => {
-          res.resume();
-          clearTimeout(timeout);
-          resolve();
-        });
-        req.on("error", () => setTimeout(probe, 250));
-      };
-      probe();
+      server.once("error", reject);
+      server.listen(8765, "127.0.0.1", resolve);
     });
 
     browser = await chromium.launch({
@@ -78,7 +100,7 @@ const { spawn } = require("child_process");
     console.log("Browser visual smoke test passed: rendered canvas contains scene detail.");
   } finally {
     if (browser) await browser.close();
-    server.kill("SIGTERM");
+    server.close();
   }
 })().catch(error => {
   console.error(error);
