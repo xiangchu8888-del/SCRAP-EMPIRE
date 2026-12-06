@@ -381,3 +381,18 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
   - C: mismatched salvaged-sheet lean-to, uneven roof panels, irregular scrap heaps and rust drums.
 - The existing A/B/C buttons now toggle these geometry roots while retaining their respective palette, lighting and ground treatment. No gameplay systems or generator economy rules were changed.
 - Updated `docs/ENVIRONMENT_ART_SAMPLE_01.md` with the geometry distinction and acceptance caveat. Both code and documentation commits trigger CI/deployment; check latest HEAD runs and repair errors before offering a new playtest URL. Do not claim visual acceptance until the browser build is deployed and the user has reviewed it.
+
+
+
+## 31. User feedback — style comparison still reads as simple primitives
+
+- User reviewed the live A/B/C comparison and reported that the visual result still looks like the previous simple blocks. This feedback is correct: the three environment roots add different layouts, but much of the scene still uses primitive box-based construction; the four generator modules also retain box meshes as their primary forms, and the procedural character silhouettes are still placeholder geometry.
+- Re-audited `scripts/game.gd` and the art/ environment sample guides. Confirmed that this is an asset-shape and production-quality gap, not a color/lighting tuning issue. Do not describe the current variants as three finished art styles or as visually accepted.
+- First corrective implementation committed as `c0ac063dd95f9dc6e995687a7a5e65a00c77f8d4` (`feat: add recognizable generator component geometry`):
+  - Engine module gains raised cylinder-head forms, stacked cooling fins, side cast ribs and a front hub.
+  - Alternator gains a rounded cylindrical casing, end bell, shaft and copper winding bands.
+  - Radiator gains a denser fin bank, top/bottom tanks and side rails.
+  - Outer cover gains pressed-panel ribs and visible fasteners.
+  - These details are attached to their removable module nodes so existing selection/removal logic remains intact.
+- This is a focused procedural geometry improvement, not a final production model and not yet proof that the overall yard, characters and UI meet the reference board. The next art work must replace the remaining primitive-heavy hero/environment/character silhouettes with authored, coherent model assets and distinct style treatments; compare in the actual browser build before calling the result accepted.
+- Godot CI run `47651361636` and Web deploy run `47651361556` were created for code commit `c0ac063`; both were in progress when this entry was added. Web deploy includes browser visual smoke test. Check latest HEAD runs after this documentation update; do not claim success until complete.
