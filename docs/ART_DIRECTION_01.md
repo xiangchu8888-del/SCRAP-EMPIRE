@@ -1,8 +1,8 @@
 # SCRAP EMPIRE — Art Direction & Visual Production Guide
-## Version 0.1 — provisional benchmark, not final art lock
+## Version 0.2 — production baseline for the first vertical slice
 
 This guide is subordinate to `docs/PROJECT_STATE.md` and informed by `docs/COMPETITOR_STUDY_01.md`.
-It defines a consistent production target for the first vertical slice. It does not change the approved six-system gameplay.
+It defines the working production baseline for the first vertical slice. It does not change the approved six-system gameplay. This is the standard to implement against now; visual acceptance remains pending an actual in-game review at representative resolutions.
 
 ## 1. Visual identity
 
@@ -39,6 +39,59 @@ Rules:
 - Use color plus shape, label or icon; never communicate a critical category through color alone.
 - Use roughness/metalness contrast to distinguish painted steel, bare metal, rubber, plastic and oily surfaces.
 - Weathering should be localized and motivated: rust at joints, paint wear at edges, oil below engines, dust on horizontal surfaces.
+
+
+## 2A. Working palette (baseline)
+
+Use these values as the shared starting palette. Small local variations are allowed for wear, lighting and material identity; do not introduce unrelated saturated colors without a gameplay/readability reason.
+
+| Role | Base color | Usage |
+|---|---|---|
+| Industrial blue | #365866 | Containers, selected structural accents, equipment panels |
+| Charcoal | #252D30 | Frames, chassis, dark machinery, UI surfaces |
+| Aged steel | #788387 | Bare steel edges, fasteners, exposed metal |
+| Concrete grey | #777A73 | Yard floor and concrete structures |
+| Safety yellow | #E0B33C | Safety markings, protective gear, important affordances |
+| Rust orange | #A9572E | Localized corrosion, technician accents, warning details |
+| Copper | #B96D3E | Copper winding and copper inventory identity |
+| Aluminium | #B8C3C4 | Radiator fins and clean aluminium parts |
+| Rubber | #25292A | Hoses, tyres, belts and grips |
+| Plastic | #303F43 | Battery housing and electrical enclosures |
+
+Material color must not be the only way to identify a category: pair it with geometry, a label or an icon in UI.
+
+## 2B. PBR material ranges
+
+These are target ranges for new/refined hero assets, not a demand to retrofit every background prop immediately.
+
+| Surface | Metallic | Roughness | Notes |
+|---|---:|---:|---|
+| Painted steel | 0.15–0.35 | 0.62–0.82 | Broad matte paint; worn edges expose brighter metal |
+| Bare steel / fasteners | 0.70–0.90 | 0.28–0.48 | Use restrained highlights, avoid mirror-like chrome |
+| Cast engine metal | 0.55–0.78 | 0.48–0.70 | Dark, heavy, slightly oily |
+| Copper winding | 0.72–0.88 | 0.30–0.48 | Warm copper hue must remain recognizable |
+| Aluminium | 0.65–0.82 | 0.38–0.58 | Cool silver, softer than chrome |
+| Rubber | 0.00–0.08 | 0.78–0.96 | Matte, low specular response |
+| Hard plastic | 0.00–0.12 | 0.48–0.72 | Slight sheen, not metallic |
+| Oily/wet patches | 0.05–0.25 | 0.20–0.38 | Small localized accents only |
+
+Weathering budget: keep most large surfaces visually clean enough to read. Concentrate rust and paint loss around seams, fasteners, lower edges and impact zones; use oil beneath plausible leak points rather than random decals/noise.
+
+## 2C. Lighting baseline
+
+- Default scene: neutral daylight with a slight warm industrial tone; avoid a dramatic sunset/night look for the first vertical slice.
+- Keep the generator's front, top and service side readable simultaneously at the default camera framing.
+- Use soft directional shadows and broad ambient fill. Recesses may be darker, but the engine block, alternator and radiator must not collapse into one black mass.
+- Metal highlights must retain surface color and detail; avoid clipped white highlights.
+- Safety yellow/orange should remain an accent and must not dominate the entire yard.
+- Yard lamps and work lights are supporting accents; they must not be required to understand the machine in the baseline daylight scene.
+
+## 2D. Character consistency measurements
+
+- Keep the three established roles on one shared stylized-realism proportion system; do not make the NPCs more realistic or more cartoonish than the player.
+- At normal gameplay distance, role recognition must come first from silhouette and work equipment: player = owner/workwear + wrench; technician = protective gear + hand tool; warehouse manager = stock clipboard/scanner + organized vest.
+- Helmet, gloves and boots should read as separate forms rather than color patches attached to the body.
+- Use one skin/material response and a consistent fabric roughness family across the three roles. Color accents distinguish roles; body scale does not.
 
 ## 3. Asset hierarchy and detail budget
 
@@ -222,13 +275,14 @@ The UI should feel like a practical workshop tool, not a generic mobile manageme
 - [ ] Dismantling feedback has distinct stages and does not feel like instant deletion.
 - [ ] Visual performance remains acceptable on the intended minimum PC target (to be defined later).
 
-## 11. Status and next action
+## 11. Stage 3 status and production handoff
 
-This is a **provisional production guide**. It is not a final art-style approval.
+The working art baseline is now defined for production: visual identity, shared palette, PBR ranges, lighting, character-role readability, hero-machine hierarchy and yard composition. It is not a claim that the current prototype already meets every standard, and it is not a substitute for the user's visual acceptance.
 
-Next:
-1. Compare the existing prototype screenshots/build against these standards.
-2. Improve the generator as the hero asset before making additional machine types.
-3. Refine the player, technician and warehouse manager as a consistent character set.
-4. Refine yard zoning and the inspection/ledger UI.
-5. Only then scale asset production.
+Stage 3 is ready to move into implementation review. The remaining stage-3 acceptance work is to inspect the running build against this baseline and record visual defects; do not expand the machine catalogue before the generator, three roles and yard meet the benchmark.
+
+Next in the seven-stage route:
+1. Stage 4: complete camera and control behavior against the benchmark, then record the acceptance result.
+2. Stage 5: complete the UI information hierarchy and contextual interactions, then record the acceptance result.
+3. Stage 6: convert the six established gameplay systems into executable rules and balanced flows.
+4. Stage 7: consolidate the vertical-slice acceptance checklist and dependency-ordered production plan.
