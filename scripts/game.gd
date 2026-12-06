@@ -2029,7 +2029,61 @@ func _build_environment_style_variants() -> void:
 		model.mesh = imported_mesh
 		model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		root.add_child(model)
+		_build_style_specific_yard_dressing(style_id, root)
 		root.visible = false
+
+
+func _build_style_specific_yard_dressing(style_id: String, root: Node3D) -> void:
+	match style_id:
+		"A":
+			# Heavy steel stock rack and cable reels: orderly, load-bearing industrial yard dressing.
+			var steel := Color(0.24, 0.31, 0.32)
+			var safety := Color(0.86, 0.61, 0.18)
+			for x in [-5.65, -4.55]:
+				for y in [0.55, 1.55]:
+					_style_box(root, Vector3(x, y, -0.75), Vector3(0.12, 0.12, 2.1), steel, 0.78, 0.46)
+				_style_box(root, Vector3(x, 1.02, -0.75), Vector3(0.10, 1.95, 0.12), steel, 0.78, 0.46)
+			for y in [0.28, 1.08, 1.88]:
+				_style_box(root, Vector3(-5.10, y, -0.75), Vector3(1.18, 0.10, 2.1), safety if y == 0.28 else steel, 0.72, 0.52)
+			for z in [-1.42, -0.92, -0.42]:
+				var stock := _style_cylinder(root, Vector3(-5.10, 0.48, z), 0.13, 1.0, Color(0.48, 0.52, 0.50), 0.86, 0.38)
+				stock.rotation_degrees.z = 90.0
+			for x in [-3.9, -3.35]:
+				var reel := _style_cylinder(root, Vector3(x, 0.42, -0.95), 0.42, 0.16, Color(0.20, 0.25, 0.26), 0.82, 0.44)
+				reel.rotation_degrees.x = 90.0
+				_style_cylinder(root, Vector3(x, 0.42, -0.95), 0.12, 0.24, Color(0.78, 0.61, 0.30), 0.72, 0.40).rotation_degrees.x = 90.0
+		"B":
+			# Clean roller conveyor and inspection frame: bright modular processing-facility language.
+			var blue := Color(0.12, 0.34, 0.52)
+			var white := Color(0.78, 0.84, 0.84)
+			for x in [4.55, 6.05]:
+				for z in [-1.55, -0.85, -0.15, 0.55]:
+					_style_box(root, Vector3(x, 0.52, z), Vector3(0.09, 0.95, 0.09), blue, 0.62, 0.34)
+				_style_box(root, Vector3(x, 1.05, -0.50), Vector3(0.12, 0.10, 2.35), white, 0.28, 0.30)
+			for z in [-1.42, -1.02, -0.62, -0.22, 0.18, 0.48]:
+				var roller := _style_cylinder(root, Vector3(5.30, 0.88, z), 0.075, 1.34, Color(0.55, 0.63, 0.66), 0.76, 0.28)
+				roller.rotation_degrees.z = 90.0
+			_style_box(root, Vector3(5.30, 1.68, -0.50), Vector3(1.72, 0.08, 2.28), blue, 0.54, 0.32)
+			_style_box(root, Vector3(5.30, 1.38, -0.50), Vector3(1.46, 0.48, 0.08), white, 0.22, 0.30)
+			for x in [4.82, 5.30, 5.78]:
+				_style_box(root, Vector3(x, 0.10, 1.0), Vector3(0.38, 0.18, 0.62), blue, 0.42, 0.48)
+		"C":
+			# Leaning salvage canopy, patched roof sheets and an irregular scrap cage.
+			var rust := Color(0.43, 0.22, 0.14)
+			var dark := Color(0.22, 0.25, 0.24)
+			for x in [-5.9, -4.35]:
+				var post := _style_box(root, Vector3(x, 1.25, -0.72), Vector3(0.12, 2.5, 0.12), dark, 0.62, 0.84)
+				post.rotation_degrees.z = -7.0 if x < -5.0 else 5.0
+			for x in [-5.45, -4.85]:
+				var roof := _style_box(root, Vector3(x, 2.52, -0.72), Vector3(0.68, 0.10, 2.05), rust, 0.42, 0.92)
+				roof.rotation_degrees.z = -8.0 if x < -5.0 else 4.0
+			_style_box(root, Vector3(-5.10, 0.20, -0.72), Vector3(1.62, 0.12, 2.12), dark, 0.66, 0.86)
+			for i in range(5):
+				var scrap := _style_box(root, Vector3(-5.55 + float(i % 3) * 0.38, 0.52 + float(i / 3) * 0.28, -1.35 + float(i % 2) * 0.42), Vector3(0.58, 0.32, 0.52), rust.lightened(float(i) * 0.035), 0.48, 0.94)
+				scrap.rotation_degrees = Vector3(float(i * 9), float(i * 17), float(i * 13 - 18))
+			for x in [-4.45, -3.95]:
+				var drum := _style_cylinder(root, Vector3(x, 0.42, -0.95), 0.27, 0.82, Color(0.42, 0.28, 0.18), 0.34, 0.90)
+				drum.rotation_degrees.z = 90.0
 
 
 func _style_box(parent: Node3D, box_position: Vector3, box_size: Vector3, tint: Color, metallic: float, roughness: float) -> MeshInstance3D:
