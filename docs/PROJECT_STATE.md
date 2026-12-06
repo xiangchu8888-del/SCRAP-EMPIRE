@@ -461,3 +461,15 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
 - This changes object silhouette, grouping and material handling language rather than recoloring the same pile. Existing six-function gameplay loop and machine interaction areas are unchanged.
 - The preceding code commit `d11ed1b` passed Godot CI (run `47655155546`). Its Pages workflow was cancelled by a newer push after import/startup and export-template installation; browser validation and artifact upload did not complete. The new commit requires fresh Godot and Pages checks.
 - Stage 3 remains unaccepted pending user review of actual in-game A/B/C presentation.
+
+
+## 37. Stage 3 — independent ground and apron language
+
+- Code commit: `9764a966b023d974a3702e31b33d43753baafca5`.
+- Removed the last shared yellow floor-edge markings and generic central grey pad. Each A/B/C style root now authors its own apron treatment:
+  - A: heavy steel deck plates, visible plate joints/fasteners and restrained hazard striping.
+  - B: light process apron with blue aisle borders and white pedestrian crossing marks.
+  - C: mismatched reclaimed plates, oil stains and timber runners.
+- The ground collision remains shared and unchanged; these are visual-only meshes so player movement and gameplay boundaries remain stable.
+- Godot CI for the preceding code commit `56a0120` passed (run `47655324874`). Pages run `47655325021` was still exporting at last check; browser verification and artifact upload were not yet confirmed. This new code commit needs fresh CI and Pages validation.
+- Stage 3 remains in progress and awaits user review of the actual A/B/C in-game comparison.
