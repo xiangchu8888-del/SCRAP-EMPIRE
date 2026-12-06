@@ -56,6 +56,16 @@ jobs:
           mkdir -p build
           godot --headless --path . --export-release "Web" build/index.html
           touch build/.nojekyll
+      - name: Set up Node.js for browser validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright sharp
+          npx playwright install --with-deps chromium
+      - name: Verify exported game in a real browser
+        run: node tests/web_visual_smoke.cjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
