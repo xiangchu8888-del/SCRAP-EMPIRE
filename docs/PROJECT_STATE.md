@@ -4,7 +4,7 @@
 > Last audited: 2026-12-06
 > Latest documentation: rolling updates recorded in the newest dated section below
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
-> Current audited code commit: e40cc0076b6538082c2875775ff32ce2473b5e74
+> Current audited code commit: a12a494e5eb567ede565584c908cda72974a2144
 
 ## 1. Collaboration contract
 
@@ -483,3 +483,18 @@ Latest verified code commit: 4162a4b27796b841a8c0cbc5e954d0db9dae6c6a; its Godot
   - C work-lamp posts now reach from the ground to below the patched shed roofline; amber diffusers are emissive.
 - The preceding `7cab8d3` commit passed Godot CI and the full Pages workflow including browser smoke test and deployment. The new lighting correction still requires its own validation.
 - Stage 3 remains in progress. A/B/C environment kits are low-poly authored prototypes awaiting owner visual review; no final style has been accepted.
+
+
+## 39. Stage 3 — switch from code-built placeholder meshes to an asset-led 3D workflow
+
+- The user approved changing the 3D production approach because the code-generated primitive/low-poly environment has repeatedly failed to meet the requested visual quality.
+- **Production rule from this point:** do not treat GDScript-generated boxes/cylinders or the current OBJ kits as final art. Keep them only as temporary blockout/functional placeholders until replaced or deliberately retained after visual acceptance.
+- **New asset workflow:** (1) research comparable game screenshots and source quality targets; (2) select commercially usable real 3D assets with explicit license evidence; (3) inspect/edit/scale/assemble them in Blender where needed; (4) import GLB/glTF into Godot with materials and collision handled separately; (5) inspect the actual game camera and browser build; (6) optimize geometry/materials and record asset provenance/license; (7) ask the user to review only a complete playable comparison, not every intermediate operation.
+- Initial candidate building assets identified for evaluation (not yet downloaded, integrated, or accepted):
+  - A / industrial: tevy “Steel Warehouse”, pinned v2 GLB, 25,130 triangles, three LODs, CC0 1.0. https://tevy.dev/models/warehouse/v2/lod0.glb
+  - B / bright modern: tevy “Factory Hall”, pinned v1 GLB, 58,580 triangles, three LODs, open production hall with bridge crane, CC0 1.0. https://tevy.dev/models/factory-hall/v1/lod0.glb
+  - C / rough salvage: tevy “Abandoned Warehouse Interior”, pinned v2 GLB, 24,778 triangles, three LODs, damaged roof/trusses and debris, CC0 1.0. https://tevy.dev/models/abandoned-warehouse/v2/lod0.glb
+- These are candidate foundations, not a promise that the downloaded assets will fit the yard unchanged. Validate scale, camera composition, WebGL performance, materials, UVs, import behavior and whether the models can be adapted without losing their distinct construction language. Keep source URLs and CC0 license records in an asset manifest.
+- First production target: one complete A/B/C environment comparison using actual imported building assets plus a coherent supporting yard kit. Do not add more procedural decoration to disguise weak silhouettes. Do not move to character/UI art until the environment comparison is ready for owner review.
+- Current code HEAD at this audit: a12a494e5eb567ede565584c908cda72974a2144. Its Godot CI and Pages workflow both completed successfully; this is pipeline validation only, not art acceptance or proof of visual quality.
+- Stage 3 remains in progress and unaccepted.
