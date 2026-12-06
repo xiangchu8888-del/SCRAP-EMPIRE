@@ -60,3 +60,14 @@ These are three ground-material treatments, not three complete art styles. The e
 2. Refine whichever of ground / warehouse / fence / scrap / excavator looks weakest from the user's actual camera view.
 3. Produce the next separate three-option sample for character appearance.
 4. Continue the seven-stage route in order; local experiments do not replace or reset the route.
+
+
+## 2026-12-06 — Distinct in-game environment variants (first geometry pass)
+
+The previous A/B/C selector changed mainly the palette, lighting and ground treatment on a shared yard. That was not sufficiently distinct for a meaningful art-direction comparison. Commit `9c08ddffcab395851b171d26535cf1df23bc9b7c` adds three mutually exclusive environment geometry sets:
+
+- **A — Realistic industrial:** exposed steel service canopy, structural columns and beams, industrial work lights, cable reels and rear pipe rack.
+- **B — Bright modern:** clean modular processing-hall facade, glazed bays, bright canopy, four color-coded recycling cells and a conveyor line with rollers.
+- **C — Rough salvage yard:** irregular salvaged-sheet lean-to, uneven roof plates, dense mixed scrap heaps and rust drums.
+
+The variants are added as separate scene roots and toggled by the existing A/B/C buttons. Shared generator, player, staff, interaction and economy systems remain unchanged. This is still a procedural geometry prototype, not final production art; inspect actual browser rendering for composition, clipping, silhouette and visual differentiation before accepting a direction.
