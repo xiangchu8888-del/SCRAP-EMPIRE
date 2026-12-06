@@ -2,7 +2,7 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: 5b017a3b7891ae3e91b94a401c6066f49c0d8e39
+> Latest documentation commit: 24e4b048dada1e3ec50a2704c1c572092656f9ce
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
 > Current audited code commit: 4ab0d14f03f1f09acf94dce65400b00838a83cd6
 
@@ -70,7 +70,7 @@ The user asked to study these three comparable games:
 - Recycling Center Simulator
 - Ship Graveyard Simulator 2
 
-The user explicitly set the boundary: **innovate our gameplay; other aspects can be referenced/adapted**, including art direction, presentation quality, camera, interaction, UI/UX, environment composition and production polish. Do not copy their core gameplay wholesale. A structured competitor review is still an outstanding task; do not claim it has already been completed.
+The user explicitly set the boundary: **innovate our gameplay; other aspects can be referenced/adapted**, including art direction, presentation quality, camera, interaction, UI/UX, environment composition and production polish. Do not copy their core gameplay wholesale. The initial structured competitor review is completed in `docs/COMPETITOR_STUDY_01.md`; continue to distinguish sourced observations from our own decisions.
 
 ## 6. Visual and interaction decisions already discussed
 
@@ -152,17 +152,18 @@ The repository's existing `docs/GAME_DESIGN.md`, `docs/ROADMAP.md`, `docs/ACCEPT
 - Acceptance checklist is an early P01 checklist and has not been expanded to cover appraisal, parts, material recovery, profit ledger, upgrades and persistence.
 Future work should reconcile these documents against actual code and approved design decisions rather than treating old docs as the current truth.
 
-## 11. Next work — sequence, not a reset
+## 11. Seven-stage route — execution order
 
-Do not start by redesigning the six gameplay systems. They are established.
+Do not restart or redesign the six gameplay systems. Execute the user's seven stages in order and record deliverables before moving on:
+1. Positioning/core experience — established.
+2. Competitor research — initial study completed.
+3. Art-style baseline — working production baseline defined; implement and visually validate the generator, three roles and yard.
+4. Camera/control design — finish camera and input acceptance, including framing, orbit, zoom and touch/UI priority.
+5. UI/interaction design — finish HUD hierarchy and contextual appraisal, dismantling, inventory and ledger flows.
+6. Detailed gameplay — turn the six linked systems into executable rules, data, decision comparisons and balanced progression.
+7. Production standards/roadmap — consolidate the vertical-slice acceptance criteria and dependency-ordered development plan.
 
-Recommended next phase:
-1. Complete a competitor study of the three named games, focusing on art direction, camera, character/prop presentation, environment, UI, feedback and interaction. Separate observations from our own design decisions.
-2. Establish a visual benchmark package: player/technician/warehouse manager, generator with readable mechanical layers, yard environment and key UI screens. Treat the current low-poly look as a prototype reference pending review.
-3. Lock camera, controls, interaction feedback and UI/UX based on competitor findings and the project's gameplay.
-4. Update GDD/roadmap/acceptance/README so they reflect the approved six-system design and the real implementation status.
-5. Continue implementation in dependency order: acquisition/auction -> disposition decision and repair branch -> richer dismantling/integrity -> part/material processing and sorting -> ledger/economy/progression integration -> content expansion.
-6. Keep the user involved through playable milestones and concrete feedback, not by asking them to restate project history.
+Do not skip ahead to broad machine content while stages 3–5 remain unaccepted. The user is the product owner; the assistant should execute routine implementation without asking for repeated permission.
 
 ## 12. Latest work completed — competitor study
 
@@ -227,3 +228,13 @@ Status mapping:
 - Added a touch-drag guard so a touch gesture over a hovered UI control does not orbit the world camera.
 - This is a foundational layout improvement, not a completed UI redesign. It has not been visually verified at multiple resolutions or on a touch device.
 - Initial workflow lookup immediately after the code push returned no associated runs yet; check again before reporting final CI/deployment status.
+
+
+## 18. Latest work — seven-stage execution resumed
+
+- The user clarified that the seven-stage image is the decided production process and instructed the assistant to develop by following it, not merely describe a plan.
+- Re-audited current project state, competitor study, art guide, camera/UI spec, latest commits and Actions.
+- Confirmed Stage 1 is established; Stage 2 has an initial structured study; Stage 3 had only a provisional guide; Stages 4–5 already have a v0.1 spec and a responsive HUD foundation in code commit `4ab0d14`.
+- Updated `docs/ART_DIRECTION_01.md` to version 0.2 with a working production baseline: shared palette, PBR metallic/roughness ranges, daylight/lighting requirements, character role readability and a stage handoff. This is a production target, not a claim that the prototype has passed visual acceptance.
+- Next execution is Stage 3 implementation/visual validation, then Stage 4 camera/control acceptance, then Stage 5 UI/interaction acceptance. Only after those should detailed Stage 6 gameplay design be advanced.
+- Latest game-code commit at this audit remains `4ab0d14f03f1f09acf94dce65400b00838a83cd6`. Its Godot CI passed; its deploy workflow was cancelled by a subsequent push. A later documentation-only push triggered successful Godot CI and web deployment; verify the newest runs before reporting the current deployed build.
