@@ -2,7 +2,7 @@
 
 > This file is the continuity source of truth for future development sessions. Read it before proposing changes or continuing implementation. Do not ask the user to repeat decisions already recorded here.
 > Last audited: 2026-12-06
-> Latest documentation commit: 24e4b048dada1e3ec50a2704c1c572092656f9ce
+> Latest documentation commit: pending state sync after art implementation
 > Repository: https://github.com/xiangchu8888-del/SCRAP-EMPIRE
 > Current audited code commit: 4ab0d14f03f1f09acf94dce65400b00838a83cd6
 
@@ -238,3 +238,10 @@ Status mapping:
 - Updated `docs/ART_DIRECTION_01.md` to version 0.2 with a working production baseline: shared palette, PBR metallic/roughness ranges, daylight/lighting requirements, character role readability and a stage handoff. This is a production target, not a claim that the prototype has passed visual acceptance.
 - Next execution is Stage 3 implementation/visual validation, then Stage 4 camera/control acceptance, then Stage 5 UI/interaction acceptance. Only after those should detailed Stage 6 gameplay design be advanced.
 - Latest game-code commit at this audit remains `4ab0d14f03f1f09acf94dce65400b00838a83cd6`. Its Godot CI passed; its deploy workflow was cancelled by a subsequent push. A later documentation-only push triggered successful Godot CI and web deployment; verify the newest runs before reporting the current deployed build.
+
+
+## 19. Stage 3 implementation — generator material pass
+
+- Code commit: `4162a4b27796b841a8c0cbc5e954d0db9dae6c6a` (`art: distinguish generator module material response`).
+- Updated the four removable generator modules to use separate metallic/roughness responses matching the art baseline: painted steel casing, cast engine metal, copper alternator and aluminium radiator.
+- This is a focused first implementation of the art standard; it does not claim the full generator, characters or yard have passed visual acceptance. Check the new Godot CI and web deployment before treating the build as playable.
